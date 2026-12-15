@@ -1,0 +1,17 @@
+flowchart LR
+  browser["Browser"]
+  php["PHP page"]
+  pdo["PDO prepared statements"]
+  db[("MariaDB")]
+  editor["CodeMirror editor"]
+  submit["Answer submit"]
+  ranking["Results ranking"]
+  csv["CSV export"]
+
+  browser --> php
+  php --> pdo
+  pdo --> db
+  editor --> submit
+  submit --> php
+  db --> ranking
+  ranking --> csv
