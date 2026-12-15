@@ -1,1 +1,62 @@
-{"title":"Programming Quiz System","shortTitle":"Programming Quiz System","tagline":"Timed programming quizzes in plain PHP — modernized, hardened, still small.","summary":"A small timed quiz app for programming questions, originally written in 2014 and now maintained on a modern PHP stack. Students race the clock with code questions inline; teachers manage question banks and export ranked results.","features":["Timed quizzes that auto-submit at zero, no negative marking","Programming questions with an inline code editor","Ranked results with Top-20 and CSV export","Admin panel for questions, quizzes and accounts"],"stack":["PHP 8.3","MariaDB","PDO","CodeMirror"],"kind":"web-app","image":{"src":"docs/qa/phase6a-quiz-after-swap.png","width":1280,"height":900,"crop":{"x":0,"y":0.13,"w":1,"h":0.87}},"imageAlt":"Programming Quiz System quiz page with a code question","diagram":{"src":"docs/showcase/architecture.svg","alt":"Programming Quiz System request flow diagram"},"diagramAlt":"Browser request flow through PHP pages and PDO into MariaDB","architecture":"Plain PHP pages render server-side. CodeMirror collects code answers in the browser, Prism highlights code in questions, and PDO prepared statements handle all database access against MariaDB, with CSRF tokens and hardened sessions on every form.","links":{}}
+{
+  "title": "Programming Quiz System",
+  "shortTitle": "Programming Quiz System",
+  "tagline": "Timed programming quizzes in plain PHP — modernized, hardened, still small.",
+  "summary": "A small timed quiz app for programming questions, originally written in 2014 and now maintained on a modern PHP stack. Students race the clock with code questions inline; teachers manage question banks and export ranked results.",
+  "features": [
+    "Timed quizzes that auto-submit at zero, no negative marking",
+    "Programming questions with an inline code editor",
+    "Ranked results with Top-20 and CSV export",
+    "Admin panel for questions, quizzes and accounts"
+  ],
+  "stack": [
+    "PHP 8.3",
+    "MariaDB",
+    "PDO",
+    "CodeMirror"
+  ],
+  "kind": "web-app",
+  "image": {
+    "src": "docs/qa/phase6a-quiz-after-swap.png",
+    "width": 1280,
+    "height": 900,
+    "crop": {
+      "x": 0,
+      "y": 0.13,
+      "w": 1,
+      "h": 0.87
+    }
+  },
+  "imageAlt": "Programming Quiz System quiz page with a code question",
+  "diagram": {
+    "src": "docs/showcase/architecture.svg",
+    "alt": "Programming Quiz System request flow diagram"
+  },
+  "diagramAlt": "Browser request flow through PHP pages and PDO into MariaDB",
+  "architecture": "Plain PHP pages render server-side. CodeMirror collects code answers in the browser, Prism highlights code in questions, and PDO prepared statements handle all database access against MariaDB, with CSRF tokens and hardened sessions on every form.",
+  "links": {
+    "releases": "https://github.com/xRahul/Programming-Quiz-System/releases/latest"
+  },
+  "license": "GPL-3.0",
+  "problem": "Classroom programming quizzes often end up as paper or shared forms. Teachers need a simple self-hosted way to time answers, render code clearly and rank results without a heavyweight learning platform.",
+  "architectureLay": "Plain PHP renders each page, the browser collects code answers in an inline editor, and prepared database queries keep scores, questions and accounts in MariaDB.",
+  "decisions": [
+    "Server-rendered PHP keeps hosting requirements to a normal LAMP/MariaDB stack.",
+    "All database access uses PDO prepared statements; forms carry CSRF tokens and sessions are hardened.",
+    "Schema migrations and a PHPUnit suite let a 2014 codebase evolve safely."
+  ],
+  "faqs": [
+    {
+      "q": "What is required to run it?",
+      "a": "PHP 8.3 with pdo_mysql, mbstring, xml and curl, plus MariaDB/MySQL and Composer. The README has a two-minute quickstart."
+    },
+    {
+      "q": "Can I import questions?",
+      "a": "Yes. Question banks can be imported and exported as JSON, and results export to CSV."
+    },
+    {
+      "q": "Does it need a big framework?",
+      "a": "No. It is plain PHP with server-rendered pages, PDO prepared statements and a small amount of syntax-highlighting JavaScript."
+    }
+  ]
+}
