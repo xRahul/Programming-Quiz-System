@@ -1,17 +1,11 @@
 flowchart TB
-  browser["Browser"]
-  php["PHP page"]
-  pdo["PDO prepared statements"]
-  db[("MariaDB")]
-  editor["CodeMirror editor"]
-  submit["Answer submit"]
-  ranking["Results ranking"]
-  csv["CSV export"]
+    browser["Browser<br/>CodeMirror editor + quiz page"]
+    php["PHP page<br/>CSRF + session checks"]
+    pdo["PDO prepared statements"]
+    db[("MariaDB")]
+    results["Ranked results<br/>+ CSV export"]
 
-  browser --> php
-  php --> pdo
-  pdo --> db
-  editor --> submit
-  submit --> php
-  db --> ranking
-  ranking --> csv
+    browser --> php
+    php --> pdo
+    pdo --> db
+    db --> results
