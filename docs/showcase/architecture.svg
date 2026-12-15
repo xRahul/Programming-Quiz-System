@@ -1,46 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" role="img" aria-labelledby="diag-title diag-desc" class="arch-diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 536" role="img" aria-labelledby="diag-title diag-desc" class="arch-diagram">
   <title id="diag-title">Programming Quiz System request flow</title>
-  <desc id="diag-desc">The browser submits answers from the CodeMirror editor to PHP pages protected by CSRF tokens and sessions. PDO prepared statements read and write MariaDB; results rank submissions and export to CSV.</desc>
-  <style>
-    .t { font: 600 19px Georgia, 'Times New Roman', serif; fill: currentColor; }
-    .s { font: 14px Arial, Helvetica, sans-serif; fill: currentColor; opacity: 0.72; }
-    rect { fill: none; stroke: currentColor; stroke-opacity: 0.45; stroke-width: 1.5; }
-    .edge { fill: none; stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.6; marker-end: url(#arrow); }
-    .edge-both { fill: none; stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.6; marker-start: url(#arrow-start); marker-end: url(#arrow); }
-    .lbl { font: 13px Arial, Helvetica, sans-serif; fill: currentColor; opacity: 0.65; }
-  </style>
+  <desc id="diag-desc">The browser submits answers from the CodeMirror editor to PHP pages protected by CSRF tokens and sessions. PDO prepared statements read and write MariaDB, then results rank submissions and export to CSV.</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker>
-    <marker id="arrow-start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0 0 5 10 10z" fill="currentColor"/></marker>
+    <marker id="diag-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="darrow-head" d="M0 0 10 5 0 10z"/>
+    </marker>
   </defs>
   <g>
-    <rect x="30" y="45" width="230" height="64" rx="14"/>
-    <text x="145.0" y="75" text-anchor="middle" class="t">Browser</text>
-    <text x="145.0" y="97" text-anchor="middle" class="s">CodeMirror editor</text>
+    <rect class="dbox" x="40" y="20" width="320" height="78" rx="14"/>
+    <text class="dtitle" x="200.0" y="54" text-anchor="middle">Browser</text>
+    <text class="dsub" x="200.0" y="79" text-anchor="middle">CodeMirror editor</text>
   </g>
+  <path class="dedge" marker-end="url(#diag-arrow)" d="M200 98 V126"/>
   <g>
-    <rect x="305" y="45" width="210" height="64" rx="14"/>
-    <text x="410.0" y="75" text-anchor="middle" class="t">PHP pages</text>
-    <text x="410.0" y="97" text-anchor="middle" class="s">CSRF · sessions</text>
+    <rect class="dbox" x="40" y="128" width="320" height="78" rx="14"/>
+    <text class="dtitle" x="200.0" y="162" text-anchor="middle">PHP pages</text>
+    <text class="dsub" x="200.0" y="187" text-anchor="middle">CSRF tokens · sessions</text>
   </g>
+  <path class="dedge" marker-end="url(#diag-arrow)" d="M200 206 V234"/>
   <g>
-    <rect x="570" y="45" width="200" height="64" rx="14"/>
-    <text x="670.0" y="75" text-anchor="middle" class="t">PDO</text>
-    <text x="670.0" y="97" text-anchor="middle" class="s">prepared statements</text>
+    <rect class="dbox" x="40" y="236" width="320" height="64" rx="14"/>
+    <text class="dtitle" x="200.0" y="276" text-anchor="middle">PDO prepared statements</text>
   </g>
+  <path class="dedge" marker-end="url(#diag-arrow)" d="M200 300 V328"/>
   <g>
-    <rect x="305" y="180" width="210" height="64" rx="14"/>
-    <text x="410.0" y="210" text-anchor="middle" class="t">MariaDB</text>
-    <text x="410.0" y="232" text-anchor="middle" class="s">questions · scores</text>
+    <rect class="dbox" x="40" y="330" width="320" height="78" rx="14"/>
+    <text class="dtitle" x="200.0" y="364" text-anchor="middle">MariaDB</text>
+    <text class="dsub" x="200.0" y="389" text-anchor="middle">questions · scores · accounts</text>
   </g>
+  <path class="dedge" marker-end="url(#diag-arrow)" d="M200 408 V436"/>
   <g>
-    <rect x="570" y="180" width="200" height="64" rx="14"/>
-    <text x="670.0" y="210" text-anchor="middle" class="t">Results</text>
-    <text x="670.0" y="232" text-anchor="middle" class="s">Top-20 · CSV export</text>
+    <rect class="dbox" x="40" y="438" width="320" height="78" rx="14"/>
+    <text class="dtitle" x="200.0" y="472" text-anchor="middle">Ranked results</text>
+    <text class="dsub" x="200.0" y="497" text-anchor="middle">Top 20 · CSV export</text>
   </g>
-  <path class="edge" d="M260 77 H300"/>
-  <path class="edge" d="M515 77 H565"/>
-  <path class="edge" d="M410 109 V175"/>
-  <path class="edge" d="M515 212 H565"/>
-
 </svg>
