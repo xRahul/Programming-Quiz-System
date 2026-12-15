@@ -1,8 +1,8 @@
 {
   "title": "Programming Quiz System",
   "shortTitle": "Programming Quiz System",
-  "tagline": "Timed programming quizzes in plain PHP — modernized, hardened, still small.",
-  "summary": "A small timed quiz app for programming questions, originally written in 2014 and now maintained on a modern PHP stack. Students race the clock with code questions inline; teachers manage question banks and export ranked results.",
+  "tagline": "Timed programming quizzes for classrooms — inline code editor, countdown timer and ranked results.",
+  "summary": "A self-hosted timed quiz app for programming classes. Students answer true/false and multiple-choice questions with code snippets in an inline editor; teachers manage question banks, accounts and export ranked results.",
   "features": [
     "Timed quizzes that auto-submit at zero, no negative marking",
     "Programming questions with an inline code editor",
@@ -47,16 +47,27 @@
   ],
   "faqs": [
     {
-      "q": "What is required to run it?",
-      "a": "PHP 8.3 with pdo_mysql, mbstring, xml and curl, plus MariaDB/MySQL and Composer. The README has a two-minute quickstart."
+      "q": "Is it free?",
+      "a": "Yes. It is open source under GPL-3.0; download or clone the code and run it on your own PHP 8.3 and MariaDB server."
+    },
+    {
+      "q": "Is there a hosted demo?",
+      "a": "No — Programming Quiz System is self-hosted. The README has a two-minute quickstart using PHP's built-in server."
     },
     {
       "q": "Can I import questions?",
-      "a": "Yes. Question banks can be imported and exported as JSON, and results export to CSV."
+      "a": "Yes. Question banks import and export as JSON, and results export to CSV."
     },
     {
       "q": "Does it need a big framework?",
-      "a": "No. It is plain PHP with server-rendered pages, PDO prepared statements and a small amount of syntax-highlighting JavaScript."
+      "a": "No. It is plain PHP with server-rendered pages, PDO prepared statements and a little JavaScript for the editor and syntax highlighting."
     }
-  ]
+  ],
+  "facts": [
+    "PHP 8.3 · MariaDB",
+    "GPL-3.0"
+  ],
+  "seoTitle": "Programming Quiz System — Self-hosted timed quizzes in PHP",
+  "seoDescription": "A self-hosted timed programming quiz app in plain PHP and MariaDB, with inline code questions, ranked results, CSV export and an admin panel.",
+  "programmingLanguage": "PHP"
 }
