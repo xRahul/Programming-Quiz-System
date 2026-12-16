@@ -171,20 +171,19 @@ jobs:
     name: Static analysis (PHPStan level 5)
     needs: [lint]
     runs-on: ubuntu-latest
-    # Non-blocking initially: legacy code carries a 129-error baseline.
-    # Flip continue-on-error to false once the baseline is driven to zero.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run PHPStan
-        uses: php-actions/phpstan@v2
-        # Belt-and-braces with the job-level flag below.
-        continue-on-error: true
+      - uses: shivammathur/setup-php@v2
         with:
-          # Matches the version used to generate phpstan-baseline.neon,
-          # keeping baseline format and rule behaviour identical in CI.
-          version: '2.2.9'
-          path: quiz_system_git
-          configuration: quiz_system_git/phpstan.neon
-          level: 5
+          php-version: '8.3'
+          coverage: none
+
+      - name: Run PHPStan
+        working-directory: quiz_system_git
+        run: |
+          # Pin the exact release used to generate phpstan-baseline.neon so
+          # baseline matching stays deterministic across CI runs.
+          curl -fsSL -o /tmp/phpstan.phar \
+            https://github.com/phpstan/phpstan/releases/download/2.2.9/phpstan.phar
+          php /tmp/phpstan.phar analyse -c phpstan.neon --no-progress --memory-limit=512M
