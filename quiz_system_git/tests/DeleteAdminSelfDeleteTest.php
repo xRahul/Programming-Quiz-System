@@ -135,11 +135,12 @@ final class DeleteAdminSelfDeleteTest extends TestCase
             'curl', '-s', '--max-redirs', '0',
             '-X', $method,
             '-A', 'DeleteAdminSelfDeleteTest/1.0',
-            '-b', $jar ?? '',
-            '-c', $jar ?? '',
             '-w', "\n%{http_code} %{redirect_url}",
             self::$base . '/' . $path,
         ];
+        if ($jar !== null) {
+            array_splice($args, count($args) - 1, 0, ['-b', $jar, '-c', $jar]);
+        }
         if ($post !== []) {
             array_splice($args, count($args) - 1, 0, ['--data', http_build_query($post)]);
         }
