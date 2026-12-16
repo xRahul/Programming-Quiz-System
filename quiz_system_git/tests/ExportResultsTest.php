@@ -281,7 +281,7 @@ final class ExportResultsTest extends TestCase
     private function parseRows(string $csv): array
     {
         return array_map(
-            static fn (string $line): array => str_getcsv($line),
+            static fn (string $line): array => str_getcsv($line, ',', '"', '\\'),
             array_slice(explode("\n", rtrim($csv, "\r\n")), 1)
         );
     }
