@@ -13,6 +13,7 @@ final class ScoringTamperCharacterizationTest extends LiveHttpTestCase
     private const QUIZ_FULL = 988100;      // 2 questions, display 2
     private const QUIZ_SUBSET = 988101;    // 2 questions, display 1
     private const QUIZ_SHORT = 988102;     // 3 questions, display 5, total 5
+    private const QUIZ_EMPTY = 988103;     // 0 questions, display 2
 
     protected static function port(): int
     {
@@ -36,7 +37,7 @@ final class ScoringTamperCharacterizationTest extends LiveHttpTestCase
 
     private static function cleanup(): void
     {
-        foreach ([self::QUIZ_FULL, self::QUIZ_SUBSET, self::QUIZ_SHORT] as $quizId) {
+        foreach ([self::QUIZ_FULL, self::QUIZ_SUBSET, self::QUIZ_SHORT, self::QUIZ_EMPTY] as $quizId) {
             self::$pdo->exec('DELETE FROM quiz_takers WHERE quiz_id = ' . $quizId);
             self::$pdo->exec('DELETE FROM answers WHERE quiz_id = ' . $quizId);
             self::$pdo->exec('DELETE FROM questions WHERE quiz_id = ' . $quizId);
@@ -53,6 +54,7 @@ final class ScoringTamperCharacterizationTest extends LiveHttpTestCase
         $quiz->execute(['id' => self::QUIZ_FULL, 'name' => 'Char Score Full', 'total' => 2, 'display' => 2]);
         $quiz->execute(['id' => self::QUIZ_SUBSET, 'name' => 'Char Score Subset', 'total' => 2, 'display' => 1]);
         $quiz->execute(['id' => self::QUIZ_SHORT, 'name' => 'Char Score Short', 'total' => 5, 'display' => 5]);
+        $quiz->execute(['id' => self::QUIZ_EMPTY, 'name' => 'Char Score Empty', 'total' => 0, 'display' => 2]);
 
         $q = self::$pdo->prepare(
             "INSERT INTO questions (id, quiz_id, question, code, code_type, type)
@@ -194,6 +196,55 @@ final class ScoringTamperCharacterizationTest extends LiveHttpTestCase
         $this->assertSame(200, $status);
         $this->assertStringContainsString('3/3', $body);
         $this->assertSame(['marks' => 3, 'percentage' => '100'], self::storedResult('char_short', self::QUIZ_SHORT));
+    }
+
+    public function testZeroTotalQuesOnPopulatedQuizIsRejected(): void
+    {
+        self::newAttempt('char_zero_tamper', self::QUIZ_FULL);
+
+        [$status, $redirect] = self::submit('char_zero_tamper', self::QUIZ_FULL, 0, []);
+
+        $this->assertSame(302, $status);
+        $this->assertSame(
+            'index.php?user_msg=Hey%2C+Something+went+wrong%21+Tell+the+Admin%21%21',
+            $redirect
+        );
+        $this->assertSame(['marks' => 0, 'percentage' => '0'], self::storedResult('char_zero_tamper', self::QUIZ_FULL));
+    }
+
+    public function testNegativeTotalQuesIsRejectedAsTamper(): void
+    {
+        self::newAttempt('char_neg_tamper', self::QUIZ_FULL);
+
+        [$status, $redirect] = self::submit('char_neg_tamper', self::QUIZ_FULL, -1, []);
+
+        $this->assertSame(302, $status);
+        $this->assertSame(
+            'index.php?user_msg=Hey%2C+Something+went+wrong%21+Tell+the+Admin%21%21',
+            $redirect
+        );
+        $this->assertSame(['marks' => 0, 'percentage' => '0'], self::storedResult('char_neg_tamper', self::QUIZ_FULL));
+    }
+
+    public function testZeroQuestionQuizRetainsNoQuestionsRedirect(): void
+    {
+        [$status, $redirect] = self::submit('char_empty_bank', self::QUIZ_EMPTY, 0, []);
+
+        $this->assertSame(302, $status);
+        $this->assertSame(
+            'index.php?user_msg=Hey%2C+Weird%2C+but+it+seems+the+quiz+had+no+questions%21',
+            $redirect
+        );
+    }
+
+    public function testScoreWithZeroDivisorReturnsZeroPercent(): void
+    {
+        require_once dirname(__DIR__) . '/lib/Scoring.php';
+
+        $this->assertSame(
+            ['marks' => 0, 'percent' => 0],
+            Scoring::score(self::$pdo, 0, [], self::QUIZ_FULL)
+        );
     }
 
     public function testMissingKeysRedirectToStartPageMessage(): void

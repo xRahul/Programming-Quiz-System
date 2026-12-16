@@ -25,17 +25,18 @@
             $roll_no = $_POST["rollno"];
             $quiz_ID = $_POST["quizID"];
 
-            if($total_questions>0){
-                $plan = Scoring::quizPlan($pdo, $quiz_ID);
-                $valid_total = is_string($total_questions)
-                    && preg_match('/^\d+$/', $total_questions) === 1
-                    && (int) $total_questions === ($plan['divisor'] ?? -1);
-                if ($plan === null || !$valid_total) {
-                    $user_msg = 'Hey, Something went wrong! Tell the Admin!!';
-                    header('location: index.php?user_msg='.urlencode($user_msg));
-                    exit();
-                }
+            $plan = Scoring::quizPlan($pdo, $quiz_ID);
+            $valid_total = is_string($total_questions)
+                && preg_match('/^\d+$/', $total_questions) === 1
+                && $plan !== null
+                && (int) $total_questions === $plan['divisor'];
+            if (!$valid_total) {
+                $user_msg = 'Hey, Something went wrong! Tell the Admin!!';
+                header('location: index.php?user_msg='.urlencode($user_msg));
+                exit();
+            }
 
+            if($total_questions>0){
                 $php_ids = [];
                 for($i=1 ; $i <= $total_questions ; $i++){
                     @$fetch_ID = "rads".$i;

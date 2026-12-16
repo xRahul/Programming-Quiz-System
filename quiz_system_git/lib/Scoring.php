@@ -43,6 +43,10 @@ final class Scoring
      */
     public static function score(PDO $pdo, mixed $totalQuestions, array $phpIds, mixed $quizID): array
     {
+        if ((int) $totalQuestions <= 0) {
+            return ['marks' => 0, 'percent' => 0];
+        }
+
         $uniqueIds = array_values(array_unique($phpIds));
         $marks = 0;
         if (!empty($uniqueIds)) {
