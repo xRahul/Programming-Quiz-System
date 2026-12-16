@@ -10,12 +10,12 @@ require_once __DIR__ . '/session.php';
  * Redirects to login.php and exits on failure; returns the admin username
  * on success and populates $login_session for legacy code.
  */
-function require_admin(PDO $pdo): string
+function require_admin(PDO $pdo, string $message = 'Please log in to access that page.'): string
 {
     secure_session_start();
 
-    $redirect = static function (): never {
-        header('Location: login.php?user_msg=' . urlencode('Please log in to access that page.'));
+    $redirect = static function () use ($message): never {
+        header('Location: login.php?user_msg=' . urlencode($message));
         exit;
     };
 

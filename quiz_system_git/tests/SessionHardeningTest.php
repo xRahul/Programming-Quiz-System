@@ -123,8 +123,8 @@ final class SessionHardeningTest extends TestCase
         self::login();
 
         // Sanity: the freshly logged-in session is accepted.
-        [$code, $redirect] = self::request('GET', 'session.php');
-        $this->assertSame(200, $code, 'logged-in session.php should pass, got redirect to ' . $redirect);
+        [$code, $redirect] = self::request('GET', 'admin.php');
+        $this->assertSame(200, $code, 'logged-in admin.php should pass, got redirect to ' . $redirect);
         $oldId = self::jarSessionId();
         $this->assertNotSame('', $oldId);
 
@@ -137,7 +137,7 @@ final class SessionHardeningTest extends TestCase
         $this->assertNotEmpty($expiryCookies, 'logout must expire the session cookie via Set-Cookie');
 
         // Old session id must no longer grant access.
-        [$code, $redirect] = self::request('GET', 'session.php');
+        [$code, $redirect] = self::request('GET', 'admin.php');
         $this->assertSame(302, $code, 'old session id must be rejected after logout');
         $this->assertStringContainsString('login.php', $redirect);
     }

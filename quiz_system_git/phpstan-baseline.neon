@@ -4,12 +4,6 @@ parameters:
 			message: '#^Variable \$pdo might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
-			path: admin.php
-
-		-
-			message: '#^Variable \$pdo might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
 			path: lib/handlers/admin/auditRecent.php
 
 		-

@@ -5,9 +5,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/LiveHttpTestCase.php';
 
 /**
- * Characterization of admin.php's root session.php auth path (F-05).
- * Step G3 switches admin.php to require_admin() and flips the vanished-row
- * session expectation.
+ * admin.php auth-path shield. Added as characterization in Step A, then
+ * flipped in Step G3 when admin.php moved to require_admin() and the vanished
+ * row started unsetting the session key.
  */
 final class AdminAuthCharacterizationTest extends LiveHttpTestCase
 {
@@ -42,7 +42,7 @@ final class AdminAuthCharacterizationTest extends LiveHttpTestCase
         $this->assertSame('login.php?user_msg=Please+Login+First%21', $redirect);
     }
 
-    public function testVanishedAdminRowRedirectsButKeepsSessionKey(): void
+    public function testVanishedAdminRowRedirectsAndUnsetsSessionKey(): void
     {
         [$status, $redirect] = self::loginAs(self::USER, 'char-pass');
         $this->assertSame(302, $status);
@@ -56,11 +56,12 @@ final class AdminAuthCharacterizationTest extends LiveHttpTestCase
         $this->assertSame(302, $status);
         $this->assertSame('login.php?user_msg=Please+Login+First%21', $redirect);
 
-        // Root session.php does not unset login_username when the row vanishes:
-        // restoring the row makes the same cookie jar pass again.
+        // G3: require_admin() unsets login_username when the row vanished, so
+        // restoring the row must not resurrect the same cookie jar.
         self::$pdo->prepare('INSERT INTO admins (username, password) VALUES (:u, :p)')
             ->execute(['u' => self::USER, 'p' => password_hash('char-pass', PASSWORD_DEFAULT)]);
-        [$status] = self::request('GET', 'admin.php');
-        $this->assertSame(200, $status, 'session key survives a vanished admin row today');
+        [$status, $redirect] = self::request('GET', 'admin.php');
+        $this->assertSame(302, $status, 'vanished row must have unset the session key');
+        $this->assertSame('login.php?user_msg=Please+Login+First%21', $redirect);
     }
 }

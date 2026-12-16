@@ -6,7 +6,12 @@
         Copyright (C) 2014  Rahul Jain
     */
 
-    require_once("session.php");
+    require_once __DIR__ . '/lib/Db.php';
+    $pdo = Db::connect();
+
+    require_once __DIR__ . '/lib/auth.php';
+    $login_session = require_admin($pdo, 'Please Login First!');
+
     require_once __DIR__ . '/lib/csrf.php';
     csrf_verify();
 
@@ -21,7 +26,6 @@
 	use function App\render_questions_table;
 	use function App\render_results_table;
 
-    // $pdo is available from session.php
 
 //inserting the questions into the database
  //checking if the required data has been filled

@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 #### Fixed
 
+- Result scoring is server-trusted: the divisor is derived from
+  `min(display_questions, question bank count)`, posted `total_ques` must
+  match it, answer ids are deduplicated and scoped to the quiz, and missing
+  quiz/attempt rows redirect with the existing generic error.
+- Question-bank import now requires a real uploaded file, positive
+  `time_allotted`/`display_questions` bounds, and at least one question.
+- Admin auth now uses the shared `require_admin()` guard (preserving the
+  legacy `Please Login First!` message); a vanished admin row clears the
+  session key and the root `session.php` shim is removed.
+
 - Scratch-database test suites are credential-portable: the admin identity
   now resolves through explicit `DB_ADMIN_*` variables, CI's elevated app
   user, or the local OS socket account (`tests/TestEnv.php`) instead of
