@@ -328,11 +328,11 @@ final class MigrationTest extends TestCase
 
     public function testStrictModeDefaultsSurviveHttpQuestionCreate(): void
     {
-        $src = (string) file_get_contents(dirname(__DIR__) . '/scripts/db.php');
+        $src = (string) file_get_contents(dirname(__DIR__) . '/lib/Db.php');
         $this->assertStringNotContainsString(
             'MYSQL_ATTR_INIT_COMMAND',
             $src,
-            'transitional sql_mode shim must be removed from scripts/db.php'
+            'transitional sql_mode shim must be removed from lib/Db.php'
         );
 
         // A plain app-style connection (no init command) must inherit strict mode.

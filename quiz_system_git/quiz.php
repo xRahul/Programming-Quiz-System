@@ -18,6 +18,7 @@
 
     $selecting_quiz_row = QuizCatalog::defaultQuiz($pdo);
 
+ // CSRF-exempt by design: anonymous takers hold no session token (readme.md security model).
  //checking if all 3 values are there
 	if(isset($_POST['rollno']) && $_POST['rollno'] != "")
 	{

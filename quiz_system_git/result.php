@@ -10,6 +10,7 @@
     require_once __DIR__ . '/lib/headers.php';
     send_security_headers();
 
+    // CSRF-exempt by design: anonymous takers hold no session token (readme.md security model).
     if(isset($_POST["total_ques"]) && isset($_POST["rollno"]) && isset($_POST["quizID"]))
     {
         if($_POST["total_ques"] != "" && $_POST["rollno"] != "" && $_POST["quizID"] != "")

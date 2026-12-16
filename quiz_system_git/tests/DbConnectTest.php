@@ -30,7 +30,8 @@ final class DbConnectTest extends TestCase
     {
         require_live_db_credentials();
 
-        require_once __DIR__ . '/../scripts/db.php';
+        require_once __DIR__ . '/../lib/Db.php';
+        $pdo = Db::connect();
 
         $this->assertInstanceOf(PDO::class, $pdo);
         $this->assertSame(2, (int) $pdo->query('SELECT COUNT(*) FROM quizes')->fetchColumn());
@@ -49,7 +50,7 @@ final class DbConnectTest extends TestCase
         $out = tempnam(sys_get_temp_dir(), 'dbout');
         $err = tempnam(sys_get_temp_dir(), 'dberr');
 
-        $code = 'require ' . var_export($root . '/scripts/db.php', true) . ';';
+        $code = 'require ' . var_export($root . '/lib/Db.php', true) . '; Db::connect();';
         $cmd = sprintf(
             'DB_PASS=definitely-wrong APP_ENV=production %s -r %s >%s 2>%s',
             escapeshellarg(PHP_BINARY),

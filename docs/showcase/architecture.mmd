@@ -1,5 +1,6 @@
 flowchart TB
   browser["Browser<br/>CodeMirror editor"] --> php["PHP pages<br/>CSRF tokens · sessions"]
-  php --> pdo["PDO prepared statements"]
+  php --> services["lib services<br/>QuestionBank · Scoring · QuizCatalog · ResetService · Db"]
+  services --> pdo["PDO prepared statements"]
   pdo --> db["MariaDB<br/>questions · scores · accounts"]
   db --> results["Ranked results<br/>Top 20 · CSV export"]

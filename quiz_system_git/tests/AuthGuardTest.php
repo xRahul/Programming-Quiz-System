@@ -69,8 +69,8 @@ final class AuthGuardTest extends TestCase
         }
         self::assertTrue($ready, 'PHP built-in server did not become ready on ' . self::$base);
 
-        // Independent handle on purpose: requiring scripts/db.php here would
-        // consume its require_once and break DbConnectTest's own bootstrap.
+        // Independent handle on purpose: keep this test's PDO separate from
+        // Db::connect() used by the app under test.
         require_once dirname(__DIR__) . '/lib/config.php';
         self::$pdo = new PDO(
             'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',

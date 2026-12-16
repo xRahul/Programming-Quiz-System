@@ -25,6 +25,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 #### Changed
 
+- Refactor: centralized `lib/Db.php` PDO factory; `require_admin()` and
+  `audit_log()` now take an explicit `PDO`; added `QuizCatalog`,
+  `ResetService`, `QuestionBank` and `Scoring`; admin render fragments moved
+  to `lib/views/admin-*.php`, POST handlers to `lib/handlers/admin/*.php`;
+  legacy `scripts/db.php` / `scripts/connect_db.php` shims removed.
+- Tooling: PHPUnit 12 (data providers as attributes) and PHP 8.3/8.4 lint
+  matrix.
 - CI tests job is bounded at 25 minutes with an always-on diagnostics
   artifact; the watchdog gives up at 20 minutes so it fires first.
 - CONTRIBUTING.md documents the complete `DB_*` / `DB_ADMIN_*`

@@ -14,7 +14,7 @@ What you get: PHP 8.3 CLI (+ pdo_mysql, mbstring, xml, curl), MariaDB server, Co
 
 ## 2. Bootstrap database
 
-Ubuntu's MariaDB lets the local OS user connect as MySQL `root` with no password over the unix socket (unix_socket auth) — the app's legacy `scripts/db.php` creds (`localhost` / `root` / empty) therefore work unchanged:
+Ubuntu's MariaDB lets the local OS user connect as MySQL `root` with no password over the unix socket (unix_socket auth) — the app's environment-driven DB config (`lib/config.php`, via `lib/Db.php`) therefore works unchanged with socket defaults:
 
 ```bash
 sudo mysql -e "CREATE DATABASE IF NOT EXISTS debug CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"

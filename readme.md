@@ -60,9 +60,10 @@ SyntaxHighlighter setup).
 ## Security model
 
 - **Authentication** — every privileged page calls `require_admin()`; every
-  state-changing POST verifies a CSRF token (`csrf_verify()`), with one
-  deliberate exemption: the login endpoint, where a pre-auth user holds no
-  token yet. All other state-changing POSTs are token-verified.
+  admin state-changing POST verifies a CSRF token (`csrf_verify()`). Three
+  anonymous POST paths are deliberate exemptions: `login_check.php` (a pre-auth
+  user holds no token yet), `quiz.php` attempt creation and `result.php`
+  submission (a public taker holds no session token to bind).
 - **Sessions** — hardened cookies (HttpOnly/SameSite), ID rotation on login,
   single active-session semantics, logout destroys session + cookie.
 - **Headers** — security headers (CSP, frame/media/referrer policies) set
