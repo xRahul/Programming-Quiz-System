@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -322,12 +323,7 @@ final class CorrectnessFixesTest extends TestCase
         $this->assertSame('</html>', trim((string) end($nonBlank)), 'quiz.php must end with a closed </html> tag');
     }
 
-    /**
-     * @dataProvider messageFlowProvider
-     */
-    /**
-     * @dataProvider messageFlowProvider
-     */
+    #[DataProvider('messageFlowProvider')]
     public function testUserMessagesCarryNoBackslashArtifacts(string $flow): void
     {
         self::login();

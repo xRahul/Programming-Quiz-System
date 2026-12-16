@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -254,9 +255,7 @@ final class ImportExportQuestionsTest extends TestCase
         $this->assertSame(45, $reExport['quiz']['time_allotted'], 'metadata must survive the round-trip');
     }
 
-    /**
-     * @dataProvider invalidPayloadProvider
-     */
+    #[DataProvider('invalidPayloadProvider')]
     public function testInvalidImportsAreRejectedWithZeroRows(string $label, string $payload): void
     {
         [$before] = self::tableCounts();

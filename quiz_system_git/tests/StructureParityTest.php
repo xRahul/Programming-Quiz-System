@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -194,9 +195,7 @@ final class StructureParityTest extends TestCase
         self::$pdo = null;
     }
 
-    /**
-     * @dataProvider pageProvider
-     */
+    #[DataProvider('pageProvider')]
     public function testWrapperRegionsMatchCommittedSnapshot(string $page): void
     {
         $fixture = __DIR__ . '/fixtures/snapshot-' . $page . '.html';
@@ -330,9 +329,7 @@ final class StructureParityTest extends TestCase
         return $body;
     }
 
-    /**
-     * @dataProvider ajaxProvider
-     */
+    #[DataProvider('ajaxProvider')]
     public function testAjaxBodyMatchesCommittedSnapshot(string $fixtureName): void
     {
         $fixture = __DIR__ . '/fixtures/' . $fixtureName . '.html';
