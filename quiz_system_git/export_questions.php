@@ -7,7 +7,7 @@ declare(strict_types=1);
         Copyright (C) 2014  Rahul Jain
     */
 
-// T5.4 question-bank export. Read-only GET: require_admin() gates it, but no
+// T5.4 question-bank export. Read-only GET: require_admin($pdo) gates it, but no
 // csrf_verify() -- nothing state-changing happens here (established rule for
 // session-read-only exports).
 

@@ -7,7 +7,7 @@ declare(strict_types=1);
         Copyright (C) 2014  Rahul Jain
     */
 
-// T5.4 question-bank import. State-changing POST: require_admin() first,
+// T5.4 question-bank import. State-changing POST: require_admin($pdo) first,
 // csrf_verify() immediately after (established convention). The whole import
 // is transactional; every validation failure answers 422 with a JSON error
 // body and writes zero rows.
