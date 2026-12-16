@@ -25,53 +25,7 @@
 
 //inserting the questions into the database
  //checking if the required data has been filled
-	if(isset($_POST['desc'])){
-		$form = QuestionBank::validateForm($_POST, false);
-		if($form['error'] === 'iscorrect'){
-			echo "Sorry, important data to submit your question is missing. Please press back in your browser and try again and make sure you select a correct answer for the question.";
-			exit();
-		}
-		if($form['error'] === 'type'){
-			echo "Sorry, there was an error parsing the form. Please press back in your browser and try again";
-			exit();
-		}
-		if($form['error'] === 'fields'){
-			echo "Sorry, All fields must be filled in to add a new question to the quiz. Please press back in your browser and try again.";
-			exit();
-		}
-
-		$answerRows = QuestionBank::answerRows(
-			$form['type'],
-			$form['isCorrect'],
-			$form['answer1'],
-			$form['answer2'],
-			$form['answer3'],
-			$form['answer4']
-		);
-
-	 //transactional write: question -> quiz counter -> answers
-		try{
-			$lastId = QuestionBank::create(
-				$pdo,
-				$form['quizID'],
-				$form['question'],
-				$form['program'],
-				$form['programType'],
-				$form['type'],
-				$answerRows
-			);
-		}catch(Throwable $e){
-			$msg = 'Sorry, something went wrong while saving the question. Please try again.';
-			header('location: admin.php?msg='.urlencode($msg));
-			exit();
-		}
-
-		if(!empty($answerRows)){
-			$msg = 'Thanks, question no.'.$lastId.' has been added';
-			header('location: admin.php?msg='.urlencode($msg));
-			exit();
-		}
-	}
+	require __DIR__ . '/lib/handlers/admin/desc.php';
 ?>
 
 
@@ -93,21 +47,7 @@
 
 <?php
 //if resetTables is clicked
-	if(isset($_POST['resetTables']) && $_POST['resetTables'] != ""){
-		$resetT = $_POST['resetTables'];
-
-		$resetT = preg_replace('/[^a-z]/', "", $resetT);
-
-		if($resetT=='yes'){
-			ResetService::resetAll($pdo);
-
-            audit_log($pdo, 'reset_tables', 'all tables truncated; default admin restored');
-		}
-
-		echo "Alright then, your database is now reset! Just re-login with new ID.";
-		exit();
-
-	}
+	require __DIR__ . '/lib/handlers/admin/resetTables.php';
 
 ?>
 
@@ -115,37 +55,7 @@
 
 <?php
 //When editaquestion is clicked
-	if(isset($_POST['editaquestion']) && $_POST['editaquestion'] != ""){
-		$editQ = $_POST['editaquestion'];
-
-        $get_quiz_id = '';
-
-        if($editQ != 'allthequestions') {
-		$stmt = $pdo->prepare("SELECT id as quiz_id FROM quizes WHERE quiz_name = :quizName");
-            $stmt->execute(['quizName' => $editQ]);
-            $row = $stmt->fetch();
-		$get_quiz_id = $row['quiz_id'];
-        }
-
-		$isAll = ($editQ == 'allthequestions');
-
-		if($isAll) {
-			$stmt = $pdo->query("SELECT questions.*, quizes.quiz_name FROM questions LEFT JOIN quizes ON questions.quiz_id = quizes.id ORDER BY questions.id");
-        } else {
-            $stmt = $pdo->prepare("SELECT questions.*, quizes.quiz_name FROM questions LEFT JOIN quizes ON questions.quiz_id = quizes.id WHERE questions.quiz_id = :quizID ORDER BY questions.id");
-            $stmt->execute(['quizID' => $get_quiz_id]);
-        }
-
-			$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-			if($isAll){
-				foreach($rows as $idx => $r){
-					$rows[$idx]['_all'] = true;
-				}
-			}
-
-			echo render_questions_table($rows, fetch_answers_by_question_ids($pdo, array_column($rows, 'id')), 'radio');
-			exit();
-	}
+	require __DIR__ . '/lib/handlers/admin/editaquestion.php';
 ?>
 
 
@@ -155,144 +65,17 @@
 	$editQops = array();
 	$gaq_question_id='';
 
-	if(isset($_POST['editAQ']) && $_POST['editAQ'] != ""){
-		$editAQ = $_POST['editAQ'];
-		$editAQ = preg_replace('/[^0-9]/', "", $editAQ);
-
-	 //getting everything about the question
-        $stmt = $pdo->prepare("SELECT * FROM questions WHERE id=:questionID");
-        $stmt->execute(['questionID' => $editAQ]);
-		$getaquestion_row = $stmt->fetch();
-
-		$gaq_id = $getaquestion_row['id'];
-		$gaq_quiz_id = $getaquestion_row['quiz_id'];
-		$gaq_question_id = $getaquestion_row['id'];
-		$gaq_question = $getaquestion_row['question'];
-		$gaq_code_editor = $getaquestion_row['code'];
-		$gaq_code_type = $getaquestion_row['code_type'];
-		$gaq_type = $getaquestion_row['type'];
-	 //storage is raw since migration 005b + T4.4: no decode needed
-
-        $stmtAns = $pdo->prepare("SELECT * FROM answers WHERE question_id=:questionID");
-        $stmtAns->execute(['questionID' => $editAQ]);
-
-
-	 //if question is true/false type
-		if($gaq_type=='tf'){
-			$editQops[] = array('showDiv', 'tf', 'mc', 'quesans');
-			$editQops[] = array('setValue', 'quizIDtf', $gaq_quiz_id);
-			$editQops[] = array('setValue', 'tfDesc', $gaq_question);
-		 //if there's programming code attached to the question, add this
-			if($gaq_code_type!=""){
-				$editQops[] = array('setValue', 'prog-lang-tf', $gaq_code_type);
-				$editQops[] = array('changeEditor', $gaq_code_type);
-				$editQops[] = array('editorValue', 'tfeditor', $gaq_code_editor);
-			}
-		 //getting answers of T/F questions
-			$ga_index=1;
-			while($getanswers_row = $stmtAns->fetch()){
-				$ga_answer = $getanswers_row['answer'];
-				$ga_correct = $getanswers_row['correct'];
-
-				if($ga_correct==1 && $ga_answer=="True"){
-					$editQops[] = array('setChecked', 'tfans1');
-				}
-				else if($ga_correct==1 && $ga_answer=="False"){
-					$editQops[] = array('setChecked', 'tfans2');
-				}
-				$ga_index++;
-			}
-
-		 //changing the submit button and action
-			$editQops[] = array('setAction', 'addQuestion', 'editaquest.php');
-			$editQops[] = array('setLabel', 'addToQuizTF', 'Save');
-
-		}
-
-	 //if the question is multiple choice!
-		else if($gaq_type=='mc'){
-			$editQops[] = array('showDiv', 'mc', 'tf', 'quesans');
-			$editQops[] = array('setValue', 'quizIDmc', $gaq_quiz_id);
-			$editQops[] = array('setValue', 'mcdesc', $gaq_question);
-			if($gaq_code_type!=""){
-				$editQops[] = array('setValue', 'prog-lang-mc', $gaq_code_type);
-				$editQops[] = array('changeEditor', $gaq_code_type);
-				$editQops[] = array('editorValue', 'mceditor', $gaq_code_editor);
-			}
-
-			$ga_index=1;
-			while($getanswers_row = $stmtAns->fetch()){
-				$ga_answer = $getanswers_row['answer'];
-				$ga_correct = $getanswers_row['correct'];
-
-				if($ga_correct==1){
-					$editQops[] = array('setChecked', 'mcans'.$ga_index);
-				}
-
-				$editQops[] = array('setValue', 'mcanswer'.$ga_index, $ga_answer);
-
-				$ga_index++;
-			}
-
-			$editQops[] = array('setAction', 'addMcQuestion', 'editaquest.php');
-			$editQops[] = array('setLabel', 'addToQuizMC', 'Save');
-
-		}
-	}
+	require __DIR__ . '/lib/handlers/admin/editAQ.php';
 
 //When deleteSomeQuestions is clicked
-	if(isset($_POST['deleteSomeQuestions']) && $_POST['deleteSomeQuestions'] != ""){
-		$deleteSQ = $_POST['deleteSomeQuestions'];
-
-        $get_quiz_id = '';
-        if($deleteSQ != 'allthequestions') {
-            $stmt = $pdo->prepare("SELECT id as quiz_id FROM quizes WHERE quiz_name = :quizName");
-            $stmt->execute(['quizName' => $deleteSQ]);
-            $row = $stmt->fetch();
-            $get_quiz_id = $row['quiz_id'];
-        }
-
-		$isAll = ($deleteSQ == 'allthequestions');
-
-		if($isAll) {
-			$stmt = $pdo->query("SELECT questions.*, quizes.quiz_name FROM questions LEFT JOIN quizes ON questions.quiz_id = quizes.id ORDER BY questions.id");
-        } else {
-            $stmt = $pdo->prepare("SELECT questions.*, quizes.quiz_name FROM questions LEFT JOIN quizes ON questions.quiz_id = quizes.id WHERE questions.quiz_id = :quizID ORDER BY questions.id");
-            $stmt->execute(['quizID' => $get_quiz_id]);
-        }
-
-			$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-			if($isAll){
-				foreach($rows as $idx => $r){
-					$rows[$idx]['_all'] = true;
-				}
-			}
-
-			echo render_questions_table($rows, fetch_answers_by_question_ids($pdo, array_column($rows, 'id')), 'checkbox');
-			exit();
-	}
+	require __DIR__ . '/lib/handlers/admin/deleteSomeQuestions.php';
 ?>
 
 
 
 <?php
 //if deleteAdmin is clicked, check--
-	if(isset($_POST['deleteAdmin']) && $_POST['deleteAdmin'] != ""){
-		$deleteA = $_POST['deleteAdmin'];
-
-        $stmt = $pdo->prepare("DELETE FROM admins WHERE username = :username");
-        $stmt->execute(['username' => $deleteA]);
-
-	//verifying the delete via the DML row count itself
-		if($stmt->rowCount() < 1){
-			echo "Sorry, there was a problem deleting the /".htmlspecialchars($deleteA, ENT_QUOTES)."/ admin. Please try again later.";
-			exit();
-		}else{
-			audit_log($pdo, 'delete_admin', $deleteA);
-			echo "Alright! The admin /".htmlspecialchars($deleteA, ENT_QUOTES)."/ has now been deleted. You just have to logout now!";
-			exit();
-		}
-	}
+	require __DIR__ . '/lib/handlers/admin/deleteAdmin.php';
 ?>
 
 
@@ -300,25 +83,7 @@
 
 <?php
 //if defaultQuiz is clicked, check--
-	if(isset($_POST['defaultQuiz']) && $_POST['defaultQuiz'] != ""){
-		$defaultQ = $_POST['defaultQuiz'];
-
-	 ///////Updating value of set_default in quizes
-        $pdo->exec("UPDATE quizes SET set_default=0 WHERE set_default=1");
-
-        $stmt = $pdo->prepare("UPDATE quizes SET set_default=1 WHERE quiz_name=:quizName");
-        $stmt->execute(['quizName' => $defaultQ]);
-
-
- //verifying the update via the DML row count itself
-		if($stmt->rowCount() < 1){
-			echo "Sorry, there was a problem setting /".htmlspecialchars($defaultQ, ENT_QUOTES)."/ default. Please try again later.";
-			exit();
-		}else{
-			echo "Thanks! The quiz, /".htmlspecialchars($defaultQ, ENT_QUOTES)."/ has now been set as default.";
-			exit();
-		}
-	}
+	require __DIR__ . '/lib/handlers/admin/defaultQuiz.php';
 ?>
 
 
@@ -328,18 +93,7 @@
 
 <?php
 //if clearResult is clicked, check--
-	if(isset($_POST['clearResult']) && $_POST['clearResult'] != ""){
-		$clearR = preg_replace('/[^0-9]/', "", $_POST['clearResult']);
-
-	//deleting; the DELETE row count is the verification (zero rows remain either way)
-        $stmt = $pdo->prepare("DELETE FROM quiz_takers WHERE quiz_id=:quizID");
-        $stmt->execute(['quizID' => $clearR]);
-
-        audit_log($pdo, 'clear_result', 'quiz_id=' . $clearR);
-
-		echo "Result has been cleared!";
-		exit();
-	}
+	require __DIR__ . '/lib/handlers/admin/clearResult.php';
 ?>
 
 
@@ -349,16 +103,7 @@
 
 <?php
 //if reset is clicked, check--
-	if(isset($_POST['reset']) && $_POST['reset'] != ""){
-		$reset = preg_replace('/[^0-9]/', "", $_POST['reset']);
-
-		ResetService::resetQuestions($pdo);
-
-        audit_log($pdo, 'reset_questions', 'questions and answers truncated; quiz counters zeroed');
-
-		echo "Thanks! The all quizes have now been reset back to 0 questions.";
-		exit();
-	}
+	require __DIR__ . '/lib/handlers/admin/reset.php';
 ?>
 
 
@@ -366,47 +111,7 @@
 
 <?php
 //if deleteQuiz is clicked, check--
-	if(isset($_POST['deleteQuiz']) && $_POST['deleteQuiz'] != ""){
-		$deleteQ = $_POST['deleteQuiz'];
-
-	//resolving the quiz id
-        $stmt = $pdo->prepare("SELECT id as quiz_id FROM quizes WHERE quiz_name = :quizName");
-        $stmt->execute(['quizName' => $deleteQ]);
-        $row = $stmt->fetch();
-        $qz_id = $row['quiz_id'];
-
-	 //transactional cascade: quiz -> questions -> answers
-		try{
-			$pdo->beginTransaction();
-
-			$stmtDel = $pdo->prepare("DELETE FROM quizes WHERE id = :quizID");
-			$stmtDel->execute(['quizID' => $qz_id]);
-
-			$stmtDelQ = $pdo->prepare("DELETE FROM questions WHERE quiz_id = :quizID");
-			$stmtDelQ->execute(['quizID' => $qz_id]);
-
-			$stmtDelA = $pdo->prepare("DELETE FROM answers WHERE quiz_id = :quizID");
-			$stmtDelA->execute(['quizID' => $qz_id]);
-
-			$pdo->commit();
-		}catch(Throwable $e){
-			if($pdo->inTransaction()){
-				$pdo->rollBack();
-			}
-			echo "Sorry, there was a problem deleting the /".htmlspecialchars($deleteQ)."/ quiz. Please try again later.";
-			exit();
-		}
-
-	 //verifying the delete via the DML row count itself
-		if((int) $stmtDel->rowCount() < 1)
-			echo "Sorry, there was a problem deleting the /".htmlspecialchars($deleteQ)."/ quiz. Please try again later.";
-		else{
-			audit_log($pdo, 'delete_quiz', $deleteQ);
-			echo "Thanks! The quiz /".htmlspecialchars($deleteQ)."/ has now been deleted.";
-		}
-
-		exit();
-	}
+	require __DIR__ . '/lib/handlers/admin/deleteQuiz.php';
 ?>
 
 
@@ -497,20 +202,7 @@
 <?php
 //PHP for showing Top 20 Users
 
-	if(isset($_POST['usersQuiz']) && $_POST['usersQuiz'] != ""){
-		$usersQ = $_POST['usersQuiz'];
-
-        $stmt = $pdo->prepare("SELECT id as quiz_id FROM quizes WHERE quiz_name = :quizName");
-        $stmt->execute(['quizName' => $usersQ]);
-        $row = $stmt->fetch();
-		$get_quiz_id = $row['quiz_id'];
-
-        $stmt = $pdo->prepare("SELECT * FROM quiz_takers WHERE quiz_id = :quizID ORDER BY marks desc, duration asc");
-        $stmt->execute(['quizID' => $get_quiz_id]);
-
-		echo render_results_table($stmt->fetchAll(), 20);
-		exit();
-	}
+	require __DIR__ . '/lib/handlers/admin/usersQuiz.php';
 ?>
 
 
@@ -519,20 +211,7 @@
 <?php
 //PHP for showing All Users
 
-	if(isset($_POST['usersAll']) && $_POST['usersAll'] != ""){
-		$usersQ = $_POST['usersAll'];
-
-        $stmt = $pdo->prepare("SELECT id as quiz_id FROM quizes WHERE quiz_name = :quizName");
-        $stmt->execute(['quizName' => $usersQ]);
-        $row = $stmt->fetch();
-		$get_quiz_id = $row['quiz_id'];
-
-        $stmt = $pdo->prepare("SELECT * FROM quiz_takers WHERE quiz_id = :quizID ORDER BY marks desc, duration asc");
-        $stmt->execute(['quizID' => $get_quiz_id]);
-
-		echo render_results_table($stmt->fetchAll(), null);
-		exit();
-	}
+	require __DIR__ . '/lib/handlers/admin/usersAll.php';
 ?>
 
 
@@ -541,34 +220,7 @@
 <?php
 //T5.3 audit viewer: recent 50 rows for the collapsible admin panel
 
-	if(isset($_POST['auditRecent']) && $_POST['auditRecent'] != ""){
-		$stmt = $pdo->query("SELECT created_at, actor, action, detail FROM audit_log ORDER BY id DESC LIMIT 50");
-
-		echo ' <tr align="center">
-					<th>Time</th>
-					<th>Actor</th>
-					<th>Action</th>
-					<th>Detail</th>
-				</tr>
-			 ';
-
-		$any = false;
-		while($row = $stmt->fetch()){
-			$any = true;
-			echo '<tr align="center">
-					  <td>' . htmlspecialchars((string) $row['created_at'], ENT_QUOTES) . '</td>
-					  <td>' . htmlspecialchars((string) $row['actor'], ENT_QUOTES) . '</td>
-					  <td>' . htmlspecialchars((string) $row['action'], ENT_QUOTES) . '</td>
-					  <td>' . htmlspecialchars((string) $row['detail'], ENT_QUOTES) . '</td>
-				  </tr>
-				 ';
-		}
-
-		if(!$any){
-			echo '<tr><td colspan="4">No activity recorded yet.</td></tr>';
-		}
-		exit();
-	}
+	require __DIR__ . '/lib/handlers/admin/auditRecent.php';
 ?>
 
 
@@ -578,36 +230,7 @@
 <?php
 //PHP for showing all the questions
 
-	if(isset($_POST['questionsQuiz']) && $_POST['questionsQuiz'] != ""){
-		$questionsQ = $_POST['questionsQuiz'];
-
-        $get_quiz_id = '';
-		$isAll = ($questionsQ == 'allthequestions');
-
-        if(!$isAll) {
-            $stmt = $pdo->prepare("SELECT id as quiz_id FROM quizes WHERE quiz_name = :quizName");
-            $stmt->execute(['quizName' => $questionsQ]);
-            $row = $stmt->fetch();
-            $get_quiz_id = $row['quiz_id'];
-        }
-
-		if($isAll) {
-			$stmt = $pdo->query("SELECT questions.*, quizes.quiz_name FROM questions JOIN quizes ON questions.quiz_id = quizes.id ORDER BY questions.id");
-        } else {
-            $stmt = $pdo->prepare("SELECT questions.*, quizes.quiz_name FROM questions JOIN quizes ON questions.quiz_id = quizes.id WHERE questions.quiz_id = :quizID ORDER BY questions.id");
-            $stmt->execute(['quizID' => $get_quiz_id]);
-        }
-
-			$rows = $stmt->fetchAll();
-			if($isAll){
-				foreach($rows as $idx => $r){
-					$rows[$idx]['_all'] = true;
-				}
-			}
-
-			echo render_questions_table($rows, fetch_answers_by_question_ids($pdo, array_column($rows, 'id')), 'none');
-			exit();
-	}
+	require __DIR__ . '/lib/handlers/admin/questionsQuiz.php';
 ?>
 
 
