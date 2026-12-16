@@ -22,6 +22,7 @@ declare(strict_types=1);
     csrf_verify();
 
     require_once __DIR__ . '/lib/audit.php';
+    require_once __DIR__ . '/lib/QuestionBank.php';
 
     header('Content-Type: application/json; charset=utf-8');
 
@@ -167,32 +168,20 @@ declare(strict_types=1);
         $newQuizId = (int) $pdo->lastInsertId();
 
         foreach ($questions as $question) {
-            $stmtQ = $pdo->prepare(
-                "INSERT INTO questions (quiz_id, question, code, code_type, type)
-                 VALUES (:quizID, :question, :code, :codeType, :type)"
+            $lastQuestionId = QuestionBank::insertQuestionRow(
+                $pdo,
+                $newQuizId,
+                $question['question'],
+                $question['code'],
+                $question['code_type'],
+                $question['type']
             );
-            $stmtQ->execute([
-                'quizID' => $newQuizId,
-                'question' => $question['question'],
-                'code' => $question['code'],
-                'codeType' => $question['code_type'],
-                'type' => $question['type'],
-            ]);
 
-            $lastQuestionId = (int) $pdo->lastInsertId();
-
-            $stmtA = $pdo->prepare(
-                "INSERT INTO answers (quiz_id, question_id, answer, correct)
-                 VALUES (:quizID, :questionID, :answer, :correct)"
-            );
+            $answerRows = [];
             foreach ($question['answers'] as $answer) {
-                $stmtA->execute([
-                    'quizID' => $newQuizId,
-                    'questionID' => $lastQuestionId,
-                    'answer' => $answer['text'],
-                    'correct' => $answer['correct'] ? 1 : 0,
-                ]);
+                $answerRows[] = [$answer['text'], $answer['correct'] ? 1 : 0];
             }
+            QuestionBank::insertAnswers($pdo, $newQuizId, $lastQuestionId, $answerRows);
         }
 
         $pdo->commit();

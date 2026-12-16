@@ -16,6 +16,7 @@
     require_once __DIR__ . '/lib/render.php';
     require_once __DIR__ . '/lib/audit.php';
     require_once __DIR__ . '/lib/ResetService.php';
+    require_once __DIR__ . '/lib/QuestionBank.php';
 	use function App\fetch_answers_by_question_ids;
 	use function App\render_questions_table;
 	use function App\render_results_table;
@@ -25,115 +26,41 @@
 //inserting the questions into the database
  //checking if the required data has been filled
 	if(isset($_POST['desc'])){
-		if(!isset($_POST['iscorrect']) || $_POST['iscorrect'] == ""){
+		$form = QuestionBank::validateForm($_POST, false);
+		if($form['error'] === 'iscorrect'){
 			echo "Sorry, important data to submit your question is missing. Please press back in your browser and try again and make sure you select a correct answer for the question.";
 			exit();
 		}
-
-		if(!isset($_POST['type']) || $_POST['type'] == ""){
+		if($form['error'] === 'type'){
 			echo "Sorry, there was an error parsing the form. Please press back in your browser and try again";
 			exit();
 		}
-
-	 //initializing the variables
-		$question = $_POST['desc'];
-		$program = $_POST['code_desc'];
-		$programType = $_POST['prog-lang'];
-		$answer1 = $_POST['answer1'];
-		$answer2 = $_POST['answer2'];
-		$answer3 = $_POST['answer3'];
-		$answer4 = $_POST['answer4'];
-		$type = $_POST['type'];
-		$quizID = $_POST['quizID'];
-
-	 //replacing everything except 0-9 with nothing as its values are - 1/2/3...
-		$quizID = preg_replace('/[^0-9]/', "", $quizID);
-
-	 //replacing everything except a-z with nothing as its values are - mc/tf
-		$type = preg_replace('/[^a-z]/', "", $type);
-
-	 //replacing everything except 0-9 & a-z with nothhing as value is - answer1/2/3/4
-		$isCorrect = preg_replace('/[^0-9a-z]/', "", $_POST['iscorrect']);
-
-	 //getting and converting strings as they are
-     // Values are stored RAW and escaped at output time (T4.4).
-
-	 //if its a true/false question, do this-
-		if($type == 'tf'){
-		 //if any field is null or empty, say sorry ('0' is legitimate content)
-			if($question=='' || $answer1=='' || $answer2=='' || $isCorrect==''){
-				echo "Sorry, All fields must be filled in to add a new question to the quiz. Please press back in your browser and try again.";
-				exit();
-			}
+		if($form['error'] === 'fields'){
+			echo "Sorry, All fields must be filled in to add a new question to the quiz. Please press back in your browser and try again.";
+			exit();
 		}
 
-	 //if its a multiple choice question, do this-
-		if($type == 'mc'){
-		 //if any field is null or empty, say sorry ('0' is legitimate content)
-			if($question=='' || $answer1=='' || $answer2=='' || $answer3=='' || $answer4=='' || $isCorrect==''){
-				echo "Sorry, All fields must be filled in to add a new question to the quiz. Please press back in your browser and try again.";
-				exit();
-			}
-		}
-
-	 //resolve the answer order for the marked correct option
-		$answerRows = array();
-		if($type == 'tf'){
-			if($isCorrect == "answer1"){
-				$answerRows = array(array($answer1,'1'), array($answer2,'0'));
-			}elseif($isCorrect == "answer2"){
-				$answerRows = array(array($answer2,'1'), array($answer1,'0'));
-			}
-		}elseif($type == 'mc'){
-			if($isCorrect == "answer1"){
-				$answerRows = array(array($answer1,'1'), array($answer2,'0'), array($answer3,'0'), array($answer4,'0'));
-			}elseif($isCorrect == "answer2"){
-				$answerRows = array(array($answer2,'1'), array($answer1,'0'), array($answer3,'0'), array($answer4,'0'));
-			}elseif($isCorrect == "answer3"){
-				$answerRows = array(array($answer3,'1'), array($answer1,'0'), array($answer2,'0'), array($answer4,'0'));
-			}elseif($isCorrect == "answer4"){
-				$answerRows = array(array($answer4,'1'), array($answer1,'0'), array($answer2,'0'), array($answer3,'0'));
-			}
-		}
+		$answerRows = QuestionBank::answerRows(
+			$form['type'],
+			$form['isCorrect'],
+			$form['answer1'],
+			$form['answer2'],
+			$form['answer3'],
+			$form['answer4']
+		);
 
 	 //transactional write: question -> quiz counter -> answers
 		try{
-			$pdo->beginTransaction();
-
-		 //inserting the question and type into table question
-			$stmt = $pdo->prepare("INSERT INTO questions (quiz_id, question, code, code_type, type) VALUES (:quizID, :question, :program, :programType, :type)");
-			$stmt->execute([
-				'quizID' => $quizID,
-				'question' => $question,
-				'program' => $program,
-				'programType' => $programType,
-				'type' => $type
-			]);
-
-			$lastId = $pdo->lastInsertId();
-
-		 ///////Updating value of total questions in quizes
-			$stmt = $pdo->prepare("UPDATE quizes SET total_questions=total_questions+1 WHERE id=:quizID LIMIT 1");
-			$stmt->execute(['quizID' => $quizID]);
-
-		 /// Insert answers based on which is correct //////////////
-			if(!empty($answerRows)){
-				$stmtInsert = $pdo->prepare("INSERT INTO answers (quiz_id, question_id, answer, correct) VALUES (:quizID, :questionID, :answer, :correct)");
-				foreach($answerRows as $answerRow){
-					$stmtInsert->execute([
-						'quizID' => $quizID,
-						'questionID' => $lastId,
-						'answer' => $answerRow[0],
-						'correct' => $answerRow[1]
-					]);
-				}
-			}
-
-			$pdo->commit();
+			$lastId = QuestionBank::create(
+				$pdo,
+				$form['quizID'],
+				$form['question'],
+				$form['program'],
+				$form['programType'],
+				$form['type'],
+				$answerRows
+			);
 		}catch(Throwable $e){
-			if($pdo->inTransaction()){
-				$pdo->rollBack();
-			}
 			$msg = 'Sorry, something went wrong while saving the question. Please try again.';
 			header('location: admin.php?msg='.urlencode($msg));
 			exit();

@@ -1,15 +1,9 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Variable \$login_session might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: admin.php
-
-		-
 			message: '#^Variable \$pdo might not be defined\.$#'
 			identifier: variable.undefined
-			count: 47
+			count: 40
 			path: admin.php
 
 		-
@@ -29,6 +23,30 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: lib/render.php
+
+		-
+			message: '#^Variable \$login_session might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: lib/views/admin-footer.php
+
+		-
+			message: '#^Variable \$login_session might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: lib/views/admin-menu.php
+
+		-
+			message: '#^Variable \$msg might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: lib/views/admin-menu.php
+
+		-
+			message: '#^Variable \$quizesMenu might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: lib/views/admin-menu.php
 
 		-
 			message: '#^Variable \$gaq_question_id might not be defined\.$#'

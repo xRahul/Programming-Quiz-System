@@ -15,6 +15,7 @@
         if($_POST["total_ques"] != "" && $_POST["rollno"] != "" && $_POST["quizID"] != "")
         {
             require_once __DIR__ . '/lib/Db.php';
+            require_once __DIR__ . '/lib/Scoring.php';
             $pdo = Db::connect();
 
          //initializing the variables
@@ -24,11 +25,7 @@
             $quiz_ID = $_POST["quizID"];
 
             if($total_questions>0){
-
-                // calculating %age
-                // Optimization: Fetch all correct answers in one query instead of N queries
                 $php_ids = [];
-                // Collect IDs first
                 for($i=1 ; $i <= $total_questions ; $i++){
                     @$fetch_ID = "rads".$i;
                     @$php_id = $_POST[$fetch_ID];
@@ -38,27 +35,9 @@
                     }
                 }
 
-                if (!empty($php_ids)) {
-                    $unique_ids = array_unique($php_ids);
-                    // Use placeholders for WHERE IN clause
-                    $placeholders = implode(',', array_fill(0, count($unique_ids), '?'));
-
-                    $stmtCheck = $pdo->prepare("SELECT id, correct FROM answers WHERE id IN ($placeholders)");
-                    $stmtCheck->execute(array_values($unique_ids));
-
-                    $correct_map = [];
-                    while ($q_answer = $stmtCheck->fetch()) {
-                        $correct_map[$q_answer['id']] = $q_answer['correct'];
-                    }
-
-                    // Calculate marks using the map
-                    foreach ($php_ids as $pid) {
-                        if (isset($correct_map[$pid])) {
-                            $marks += $correct_map[$pid];
-                        }
-                    }
-                }
-	            $percent = ($marks/$total_questions)*100;
+                $score = Scoring::score($pdo, $total_questions, $php_ids);
+                $marks = $score['marks'];
+                $percent = $score['percent'];
 
 	         //getting total time taken by the user to complete the quiz
              // Using TIMESTAMPDIFF for accurate seconds calculation
