@@ -6,6 +6,8 @@ use function App\render_results_table;
 
 defined('APP_BOOT') || exit;
 
+/** @var PDO $pdo */
+
 if(isset($_POST['reset']) && $_POST['reset'] != ""){
 		$reset = preg_replace('/[^0-9]/', "", $_POST['reset']);
 

@@ -82,7 +82,7 @@ if ($is_tf) {
 
 			<label for="<?php echo $qf_quiz_select_id; ?>" style="font-weight: bold;">Select the quiz in which to enter the Question</label>
 			<select class="quizIDselect" name="quizID" id="<?php echo $qf_quiz_select_id; ?>">
-				<?php echo $quizSelect; ?>
+				<?php echo $quizSelect ?? ''; ?>
 			</select>
 			<br />
 			<br />
@@ -137,7 +137,7 @@ if ($is_tf) {
 
 
 			<input type="hidden" value="tf" name="type">
-			<input type="hidden" value="<?php echo htmlspecialchars((string) $gaq_question_id, ENT_QUOTES); ?>" name="questionID">
+			<input type="hidden" value="<?php echo htmlspecialchars((string) ($gaq_question_id ?? ''), ENT_QUOTES); ?>" name="questionID">
 				<input type="submit" class="add_to_quiz" id="addToQuizTF" value="Add To Quiz">
 <?php else: ?>
 				<br />
@@ -181,7 +181,7 @@ if ($is_tf) {
 			<br />
 			<br />
 			<input type="hidden" value="mc" name="type">
-			<input type="hidden" value="<?php echo htmlspecialchars((string) $gaq_question_id, ENT_QUOTES); ?>" name="questionID">
+			<input type="hidden" value="<?php echo htmlspecialchars((string) ($gaq_question_id ?? ''), ENT_QUOTES); ?>" name="questionID">
 			<input type="submit" class="add_to_quiz" id="addToQuizMC" value="Add To Quiz">
 <?php endif; ?>
 		</form>

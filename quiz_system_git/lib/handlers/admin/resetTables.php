@@ -6,6 +6,8 @@ use function App\render_results_table;
 
 defined('APP_BOOT') || exit;
 
+/** @var PDO $pdo */
+
 if(isset($_POST['resetTables']) && $_POST['resetTables'] != ""){
 		$resetT = $_POST['resetTables'];
 

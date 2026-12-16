@@ -6,6 +6,8 @@ use function App\render_results_table;
 
 defined('APP_BOOT') || exit;
 
+/** @var PDO $pdo */
+
 if(isset($_POST['clearResult']) && $_POST['clearResult'] != ""){
 		$clearR = preg_replace('/[^0-9]/', "", $_POST['clearResult']);
 

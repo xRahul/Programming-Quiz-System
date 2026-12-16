@@ -5,11 +5,11 @@
 
 		<div id="admin_menu">
 		<p style="color:#06F;" id="msg">
-			<?php echo htmlspecialchars($msg, ENT_QUOTES); ?>
+			<?php echo htmlspecialchars($msg ?? '', ENT_QUOTES); ?>
 		</p>
 			<br><br>
 			<ul>
-				<span id="Hello">Hello, <a href="admin.php"><span id="usr"><?php echo htmlspecialchars($login_session, ENT_QUOTES); ?>!</span></a></span>
+				<span id="Hello">Hello, <a href="admin.php"><span id="usr"><?php echo htmlspecialchars($login_session ?? '', ENT_QUOTES); ?>!</span></a></span>
 
 				<a href="index.php" target="_blank">
 					<li>Quiz Homepage</li>
@@ -46,7 +46,7 @@
 						<a href="javascript:open_overlay('regNewQuiz','regNewAdmin');">
 							<li><span class="plus">+&nbsp;</span> Add New Quiz</li>
 						</a>
-						<?php echo $quizesMenu; ?>
+						<?php echo $quizesMenu ?? ''; ?>
 					</ul>
 				</li>
 

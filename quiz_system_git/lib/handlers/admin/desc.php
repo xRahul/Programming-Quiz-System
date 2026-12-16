@@ -6,6 +6,8 @@ use function App\render_results_table;
 
 defined('APP_BOOT') || exit;
 
+/** @var PDO $pdo */
+
 if(isset($_POST['desc'])){
 		$form = QuestionBank::validateForm($_POST, false);
 		if($form['error'] === 'iscorrect'){
