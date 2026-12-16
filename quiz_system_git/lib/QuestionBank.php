@@ -39,6 +39,10 @@ final class QuestionBank
         }
         $isCorrect = (string) preg_replace('/[^0-9a-z]/', '', (string) $post['iscorrect']);
 
+        if ($type !== 'tf' && $type !== 'mc') {
+            return ['error' => 'type'];
+        }
+
         $missing = false;
         if ($type == 'tf') {
             $missing = $question == '' || $answer1 == '' || $answer2 == '' || $isCorrect == '';
@@ -55,6 +59,13 @@ final class QuestionBank
         }
         if ($missing) {
             return ['error' => 'fields'];
+        }
+
+        $validCorrect = $type === 'tf'
+            ? ['answer1', 'answer2']
+            : ['answer1', 'answer2', 'answer3', 'answer4'];
+        if (!in_array($isCorrect, $validCorrect, true)) {
+            return ['error' => 'iscorrect'];
         }
 
         return [
@@ -103,6 +114,10 @@ final class QuestionBank
             } elseif ($isCorrect == 'answer4') {
                 $answerRows = [[$answer4, '1'], [$answer1, '0'], [$answer2, '0'], [$answer3, '0']];
             }
+        }
+
+        if ($answerRows === []) {
+            throw new InvalidArgumentException('Invalid question type or correct-answer option.');
         }
 
         return $answerRows;

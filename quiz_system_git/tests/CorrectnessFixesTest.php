@@ -312,6 +312,63 @@ final class CorrectnessFixesTest extends TestCase
         }
     }
 
+    public function testEditQuestionMissingDescRedirectsWithLegacyMessage(): void
+    {
+        self::login();
+
+        [$status, $redirect] = self::request('GET', 'editaquest.php');
+
+        $this->assertSame(302, $status);
+        $this->assertSame(self::$base . '/admin.php?msg=Sorry%2C+but+Something+went+wrong', $redirect);
+    }
+
+    public function testEditQuestionInvalidCorrectOptionRejectedWithoutWipingAnswers(): void
+    {
+        self::login();
+        $token = self::sessionToken();
+        $fixtureQuizId = $this->insertFixtureQuiz();
+        $fixtureQid = 987006;
+
+        self::$pdo->prepare(
+            "INSERT INTO questions (id, quiz_id, question, code, code_type, type)
+             VALUES (:qid, :quizId, 'P2 invalid-correct original?', '', '', 'tf')"
+        )->execute(['quizId' => $fixtureQuizId, 'qid' => $fixtureQid]);
+        $stmtA = self::$pdo->prepare(
+            "INSERT INTO answers (quiz_id, question_id, answer, correct) VALUES (:quizId, :qid, :answer, :correct)"
+        );
+        $stmtA->execute(['quizId' => $fixtureQuizId, 'qid' => $fixtureQid, 'answer' => 'True', 'correct' => '1']);
+        $stmtA->execute(['quizId' => $fixtureQuizId, 'qid' => $fixtureQid, 'answer' => 'False', 'correct' => '0']);
+
+        try {
+            [$status, , $body] = self::request('POST', 'editaquest.php', [
+                'desc' => 'P2 invalid-correct edited?',
+                'code_desc' => '',
+                'prog-lang' => '',
+                'type' => 'tf',
+                'quizID' => (string) $fixtureQuizId,
+                'questionID' => (string) $fixtureQid,
+                'answer1' => 'True',
+                'answer2' => 'False',
+                'answer3' => '',
+                'answer4' => '',
+                'iscorrect' => 'answer3',
+                'csrf_token' => $token,
+            ]);
+
+            $this->assertSame(200, $status);
+            $this->assertStringContainsString('important data to submit your question is missing', $body);
+
+            $stmt = self::$pdo->prepare('SELECT question FROM questions WHERE id = :qid');
+            $stmt->execute(['qid' => $fixtureQid]);
+            $this->assertSame('P2 invalid-correct original?', (string) $stmt->fetchColumn());
+            $this->assertSame(2, $this->fixtureAnswerCount($fixtureQid), 'rejected update must not delete answers');
+        } finally {
+            self::$pdo->prepare('DELETE FROM answers WHERE question_id = :qid')->execute(['qid' => $fixtureQid]);
+            self::$pdo->prepare('DELETE FROM questions WHERE id = :qid')->execute(['qid' => $fixtureQid]);
+            $this->deleteFixtureQuiz($fixtureQuizId);
+        }
+    }
+
     public function testQuizPageEndsWithClosedHtmlTag(): void
     {
         $src = (string) file_get_contents(dirname(__DIR__) . '/quiz.php');

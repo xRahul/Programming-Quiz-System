@@ -60,5 +60,9 @@
 			header('location: admin.php?msg='.urlencode($msg));
 			exit();
 		}
-	}
+	}else{
+        $user_msg = 'Sorry, but Something went wrong';
+        header('location: admin.php?msg='.urlencode($user_msg));
+        exit();
+    }
 ?>
