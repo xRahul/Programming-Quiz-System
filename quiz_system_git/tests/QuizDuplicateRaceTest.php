@@ -241,6 +241,6 @@ final class QuizDuplicateRaceTest extends TestCase
         $body = implode("\n", $lines);
         $parts = explode(' ', trim($meta), 2);
 
-        return [(int) ($parts[0] ?? 0), trim($parts[1] ?? ''), $body];
+        return [(int) $parts[0], trim($parts[1] ?? ''), $body];
     }
 }

@@ -75,16 +75,40 @@ final class PartialAccessGuardTest extends TestCase
         $handlers = glob(dirname(__DIR__) . '/lib/handlers/admin/*.php');
         $this->assertNotEmpty($handlers, 'admin handler files must exist');
 
-        foreach ($handlers as $path) {
-            $name = basename($path);
-            [$status, $body] = self::request('lib/handlers/admin/' . $name, [
+        $payloads = [
+            'auditRecent.php' => ['auditRecent' => '1'],
+            'clearResult.php' => ['clearResult' => '1'],
+            'defaultQuiz.php' => ['defaultQuiz' => '1'],
+            'deleteAdmin.php' => ['deleteAdmin' => '1'],
+            'deleteQuiz.php' => ['deleteQuiz' => '1'],
+            'deleteSomeQuestions.php' => ['deleteSomeQuestions' => '1'],
+            'desc.php' => [
                 'desc' => 'guard probe',
                 'type' => 'tf',
                 'iscorrect' => 'answer1',
                 'answer1' => 'True',
                 'answer2' => 'False',
                 'quizID' => '1',
-            ]);
+            ],
+            'editAQ.php' => ['editAQ' => '1'],
+            'editaquestion.php' => ['editaquestion' => '1'],
+            'questionsQuiz.php' => ['questionsQuiz' => '1'],
+            'reset.php' => ['reset' => '1'],
+            'resetTables.php' => ['resetTables' => '1'],
+            'usersAll.php' => ['usersAll' => '1'],
+            'usersQuiz.php' => ['usersQuiz' => '1'],
+        ];
+
+        foreach ($handlers as $path) {
+            $name = basename($path);
+            $this->assertArrayHasKey($name, $payloads, "$name needs a direct-access guard probe payload");
+            $src = (string) file_get_contents($path);
+            $this->assertMatchesRegularExpression(
+                '/defined\(\'APP_BOOT\'\)\s*\|\|\s*exit;/',
+                $src,
+                "$name must guard direct access with APP_BOOT"
+            );
+            [$status, $body] = self::request('lib/handlers/admin/' . $name, $payloads[$name]);
             $this->assertSame(200, $status, "$name should answer 200 (empty guard exit)");
             $this->assertSame('', $body, "$name must not run handlers on direct access");
         }

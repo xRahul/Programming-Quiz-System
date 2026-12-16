@@ -73,6 +73,9 @@ final class ResetBlockCharacterizationTest extends TestCase
         if (self::$controller !== null) {
             try {
                 self::$controller->exec('DROP DATABASE IF EXISTS `' . self::$scratchDb . '`');
+                self::$controller->exec(
+                    'REVOKE ALL PRIVILEGES ON `' . self::$scratchDb . '`.* FROM ' . TestEnv::grantPrincipal()
+                );
             } catch (PDOException $e) {
                 fwrite(STDERR, '[ResetBlockCharacterizationTest] scratch teardown failed: ' . $e->getMessage() . "\n");
             }
