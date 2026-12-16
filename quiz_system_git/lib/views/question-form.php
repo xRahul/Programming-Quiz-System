@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+defined('APP_BOOT') || exit;
+
 /**
  * Shared add/edit-question form (T4.6). The includer sets $type to 'tf'
  * or 'mc'. All element names/ids mirror the legacy markup exactly so the

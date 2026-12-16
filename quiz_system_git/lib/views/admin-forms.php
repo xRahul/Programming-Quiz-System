@@ -1,4 +1,4 @@
-
+<?php defined('APP_BOOT') || exit; ?>
 		<?php $type = 'tf'; require __DIR__ . '/question-form.php'; ?>
 
 

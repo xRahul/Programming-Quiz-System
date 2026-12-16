@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+defined('APP_BOOT') || exit;
+
 /**
  * Shared document opener for every HTML page.
  * The includer must set $page_title before requiring this file.

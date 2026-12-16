@@ -1,4 +1,4 @@
-
+<?php defined('APP_BOOT') || exit; ?>
 	    <!-- SYNTAX HIGHLIGHTING (Prism 1.29.0, pinned) -->
 			<link rel="stylesheet" type="text/css" href="assets/vendor/prism-1.29.0/themes/prism.css">
 			<script type="text/javascript" src="assets/vendor/prism-1.29.0/components/prism-core.min.js"></script>

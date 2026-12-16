@@ -1,4 +1,4 @@
-        <br><BR><BR><BR><br><BR><BR><BR>
+<?php defined('APP_BOOT') || exit; ?>        <br><BR><BR><BR><br><BR><BR><BR>
 
 		<?php $footer_video_link = false; ?><?php require __DIR__ . '/footer.php'; ?>
 

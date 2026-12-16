@@ -1,4 +1,4 @@
-<!-- ****** faviconit.com favicons ****** -->
+<?php defined('APP_BOOT') || exit; ?><!-- ****** faviconit.com favicons ****** -->
             <!-- Basic favicons -->
                 <link rel="shortcut icon" sizes="16x16 32x32 48x48 64x64" href="img/faviconit/favicon.ico">
                 <link rel="shortcut icon" type="image/x-icon" href="img/faviconit/favicon.ico">

@@ -1,4 +1,5 @@
 <?php
+    define('APP_BOOT', true);
 
     /*
     Short Programming Quiz Framework

@@ -1,4 +1,4 @@
-	<body style="font-family: Arial;">
+<?php defined('APP_BOOT') || exit; ?>	<body style="font-family: Arial;">
 
 		<?php require __DIR__ . '/header.php'; ?>
 
