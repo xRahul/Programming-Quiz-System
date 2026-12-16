@@ -70,8 +70,29 @@ final class PartialAccessGuardTest extends TestCase
         }
     }
 
-    /** @return array{0: int, 1: string} [status, body] */
-    private static function request(string $path): array
+    public function testDirectAdminHandlerPostExitsWithNoOutput(): void
+    {
+        $handlers = glob(dirname(__DIR__) . '/lib/handlers/admin/*.php');
+        $this->assertNotEmpty($handlers, 'admin handler files must exist');
+
+        foreach ($handlers as $path) {
+            $name = basename($path);
+            [$status, $body] = self::request('lib/handlers/admin/' . $name, [
+                'desc' => 'guard probe',
+                'type' => 'tf',
+                'iscorrect' => 'answer1',
+                'answer1' => 'True',
+                'answer2' => 'False',
+                'quizID' => '1',
+            ]);
+            $this->assertSame(200, $status, "$name should answer 200 (empty guard exit)");
+            $this->assertSame('', $body, "$name must not run handlers on direct access");
+        }
+    }
+
+    /** @param array<string, string>|null $post
+     *  @return array{0: int, 1: string} [status, body] */
+    private static function request(string $path, ?array $post = null): array
     {
         $args = [
             'curl', '-s', '--max-time', '10', '--max-redirs', '0',
@@ -79,6 +100,9 @@ final class PartialAccessGuardTest extends TestCase
             '-w', "\n%{http_code}",
             sprintf('http://%s:%d/%s', self::HOST, self::PORT, $path),
         ];
+        if ($post !== null) {
+            array_push($args, '--data', http_build_query($post));
+        }
         $proc = proc_open($args, [1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
         self::assertIsResource($proc, 'failed to spawn curl');
         $out = (string) stream_get_contents($pipes[1]);

@@ -4,6 +4,8 @@ use function App\fetch_answers_by_question_ids;
 use function App\render_questions_table;
 use function App\render_results_table;
 
+defined('APP_BOOT') || exit;
+
 if(isset($_POST['auditRecent']) && $_POST['auditRecent'] != ""){
 		$stmt = $pdo->query("SELECT created_at, actor, action, detail FROM audit_log ORDER BY id DESC LIMIT 50");
 

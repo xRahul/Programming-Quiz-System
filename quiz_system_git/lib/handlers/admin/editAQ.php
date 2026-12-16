@@ -4,6 +4,8 @@ use function App\fetch_answers_by_question_ids;
 use function App\render_questions_table;
 use function App\render_results_table;
 
+defined('APP_BOOT') || exit;
+
 if(isset($_POST['editAQ']) && $_POST['editAQ'] != ""){
 		$editAQ = $_POST['editAQ'];
 		$editAQ = preg_replace('/[^0-9]/', "", $editAQ);
