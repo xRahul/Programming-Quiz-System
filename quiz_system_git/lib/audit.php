@@ -8,16 +8,9 @@ declare(strict_types=1);
  * Never throws: any failure is reported via error_log() and swallowed so
  * auditing can never break the action it is recording.
  */
-function audit_log(string $action, string $detail = ''): void
+function audit_log(PDO $pdo, string $action, string $detail = ''): void
 {
-    global $pdo;
-
     try {
-        if (!$pdo instanceof PDO) {
-            error_log('[audit] no PDO handle available; audit row for "' . $action . '" not recorded');
-            return;
-        }
-
         $actor = isset($_SESSION['login_username']) && is_string($_SESSION['login_username'])
             ? $_SESSION['login_username']
             : 'system';

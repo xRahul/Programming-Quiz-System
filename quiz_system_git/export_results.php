@@ -11,10 +11,11 @@ declare(strict_types=1);
 // csrf_verify() -- nothing state-changing happens here (established rule for
 // session-read-only exports).
 
-    require_once __DIR__ . '/lib/auth.php';
-    require_admin();
+    require_once __DIR__ . '/lib/Db.php';
+    $pdo = Db::connect();
 
- // $pdo is available via lib/auth.php -> scripts/db.php when not already up
+    require_once __DIR__ . '/lib/auth.php';
+    require_admin($pdo);
 
     $quizId = isset($_GET['quiz']) ? (int) $_GET['quiz'] : 0;
     $scope = (($_GET['scope'] ?? 'top') === 'all') ? 'all' : 'top';

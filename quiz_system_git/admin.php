@@ -14,11 +14,12 @@
 
     require_once __DIR__ . '/lib/render.php';
     require_once __DIR__ . '/lib/audit.php';
+    require_once __DIR__ . '/lib/ResetService.php';
 	use function App\fetch_answers_by_question_ids;
 	use function App\render_questions_table;
 	use function App\render_results_table;
 
-    // $pdo is available from session.php -> connect_db.php -> db.php
+    // $pdo is available from session.php
 
 //inserting the questions into the database
  //checking if the required data has been filled
@@ -170,27 +171,9 @@
 		$resetT = preg_replace('/[^a-z]/', "", $resetT);
 
 		if($resetT=='yes'){
-		//children before parents, FK checks lifted for the wipe window:
-		//InnoDB refuses TRUNCATE on any referenced table (empty or not),
-		//and a half-done wipe must never leave the DB without its admin;
-		//the window is closed in a finally so checks can never stay off
-			$pdo->exec("SET FOREIGN_KEY_CHECKS=0");
-			try{
-				$pdo->exec("TRUNCATE TABLE answers");
-				$pdo->exec("TRUNCATE TABLE quiz_takers");
-				$pdo->exec("TRUNCATE TABLE questions");
-				$pdo->exec("TRUNCATE TABLE quizes");
-				$pdo->exec("TRUNCATE TABLE admins");
-			}finally{
-				$pdo->exec("SET FOREIGN_KEY_CHECKS=1");
-			}
+			ResetService::resetAll($pdo);
 
-            // Default password hash for '12345'
-            $default_pass_hash = password_hash('12345', PASSWORD_DEFAULT);
-            $stmt = $pdo->prepare("INSERT INTO admins (username, password) VALUES ('admin', :password)");
-            $stmt->execute(['password' => $default_pass_hash]);
-
-            audit_log('reset_tables', 'all tables truncated; default admin restored');
+            audit_log($pdo, 'reset_tables', 'all tables truncated; default admin restored');
 		}
 
 		echo "Alright then, your database is now reset! Just re-login with new ID.";
@@ -377,7 +360,7 @@
 			echo "Sorry, there was a problem deleting the /".htmlspecialchars($deleteA, ENT_QUOTES)."/ admin. Please try again later.";
 			exit();
 		}else{
-			audit_log('delete_admin', $deleteA);
+			audit_log($pdo, 'delete_admin', $deleteA);
 			echo "Alright! The admin /".htmlspecialchars($deleteA, ENT_QUOTES)."/ has now been deleted. You just have to logout now!";
 			exit();
 		}
@@ -424,7 +407,7 @@
         $stmt = $pdo->prepare("DELETE FROM quiz_takers WHERE quiz_id=:quizID");
         $stmt->execute(['quizID' => $clearR]);
 
-        audit_log('clear_result', 'quiz_id=' . $clearR);
+        audit_log($pdo, 'clear_result', 'quiz_id=' . $clearR);
 
 		echo "Result has been cleared!";
 		exit();
@@ -441,24 +424,9 @@
 	if(isset($_POST['reset']) && $_POST['reset'] != ""){
 		$reset = preg_replace('/[^0-9]/', "", $_POST['reset']);
 
-	//resetting the tables (any failure surfaces as a PDOException under ERRMODE_EXCEPTION)
-	//children before parents, FK checks lifted for the wipe window:
-	//InnoDB refuses TRUNCATE on any referenced table (empty or not),
-	//so the bare parent-first TRUNCATE aborted mid-handler under the
-	//migration-004 schema and blanked out as a 500; the window is
-	//closed in a finally so checks can never stay off
-		$pdo->exec("SET FOREIGN_KEY_CHECKS=0");
-		try{
-			$pdo->exec("TRUNCATE TABLE answers");
-			$pdo->exec("TRUNCATE TABLE questions");
-		}finally{
-			$pdo->exec("SET FOREIGN_KEY_CHECKS=1");
-		}
+		ResetService::resetQuestions($pdo);
 
-	 ///////Updating value of total questions in quizes
-		$pdo->exec("UPDATE quizes SET total_questions=0");
-
-        audit_log('reset_questions', 'questions and answers truncated; quiz counters zeroed');
+        audit_log($pdo, 'reset_questions', 'questions and answers truncated; quiz counters zeroed');
 
 		echo "Thanks! The all quizes have now been reset back to 0 questions.";
 		exit();
@@ -505,7 +473,7 @@
 		if((int) $stmtDel->rowCount() < 1)
 			echo "Sorry, there was a problem deleting the /".htmlspecialchars($deleteQ)."/ quiz. Please try again later.";
 		else{
-			audit_log('delete_quiz', $deleteQ);
+			audit_log($pdo, 'delete_quiz', $deleteQ);
 			echo "Thanks! The quiz /".htmlspecialchars($deleteQ)."/ has now been deleted.";
 		}
 

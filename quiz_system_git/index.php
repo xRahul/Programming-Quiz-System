@@ -4,14 +4,15 @@
         Copyright (C) 2014,  Rahul Jain
     */
 
-    require_once("scripts/connect_db.php");
+    require_once __DIR__ . '/lib/Db.php';
+    require_once __DIR__ . '/lib/QuizCatalog.php';
+    $pdo = Db::connect();
     require_once __DIR__ . '/lib/headers.php';
     send_security_headers();
 
 
-    $stmt = $pdo->query("SELECT id as quiz_id, display_questions, time_allotted, quiz_name FROM quizes WHERE set_default=1");
-    $index_selecting_quiz_row = $stmt->fetch();
-    $index_selecting_quiz_num = $stmt->rowCount(); // rowCount might not work for SELECT in all PDO drivers but usually does in MySQL.
+    $index_selecting_quiz_row = QuizCatalog::defaultQuiz($pdo);
+    $index_selecting_quiz_num = $index_selecting_quiz_row === false ? 0 : 1;
     // Safer: check if $index_selecting_quiz_row is false.
 
     $user_taken = "";

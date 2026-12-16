@@ -1,12 +1,14 @@
 <?php
 
+	require_once __DIR__ . '/lib/Db.php';
+	$pdo = Db::connect();
+
 	require_once __DIR__ . '/lib/auth.php';
-	require_admin();
+	require_admin($pdo);
 
 	require_once __DIR__ . '/lib/csrf.php';
 	csrf_verify();
 
-	require_once("scripts/connect_db.php");
 	require_once __DIR__ . '/lib/audit.php';
 
 	if(isset($_POST['total_ques']) && $_POST['total_ques'] != ""){
@@ -73,7 +75,7 @@
 			exit();
 		}
 
-        audit_log('delete_questions', 'count=' . count($quizMap) . ' ids=' . implode(',', $requestedIDs));
+        audit_log($pdo, 'delete_questions', 'count=' . count($quizMap) . ' ids=' . implode(',', $requestedIDs));
 
 	 //preserve legacy message semantics: list the indexes whose question existed
 		foreach($requestedIDs as $idx => $phpId){

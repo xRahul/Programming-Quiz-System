@@ -6,15 +6,16 @@
     */
 
 
-	require_once("scripts/connect_db.php");
+	require_once __DIR__ . '/lib/Db.php';
+	require_once __DIR__ . '/lib/QuizCatalog.php';
+	$pdo = Db::connect();
 	require_once __DIR__ . '/lib/headers.php';
 	require_once __DIR__ . '/lib/render.php';
 	send_security_headers();
 
 	use function App\fetch_answers_by_question_ids;
 
-    $stmt = $pdo->query("SELECT id as quiz_id, display_questions, time_allotted, quiz_name FROM quizes WHERE set_default=1");
-    $selecting_quiz_row = $stmt->fetch();
+    $selecting_quiz_row = QuizCatalog::defaultQuiz($pdo);
 
  //checking if all 3 values are there
 	if(isset($_POST['rollno']) && $_POST['rollno'] != "")

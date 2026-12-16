@@ -12,8 +12,11 @@ declare(strict_types=1);
 // is transactional; every validation failure answers 422 with a JSON error
 // body and writes zero rows.
 
+    require_once __DIR__ . '/lib/Db.php';
+    $pdo = Db::connect();
+
     require_once __DIR__ . '/lib/auth.php';
-    require_admin();
+    require_admin($pdo);
 
     require_once __DIR__ . '/lib/csrf.php';
     csrf_verify();
@@ -24,10 +27,10 @@ declare(strict_types=1);
 
  //every rejection path funnels through here so both outcomes always audit
     $reject = static function (string $message) use ($pdo): never {
-        if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
-        audit_log('import_questions', 'rejected: ' . $message);
+        audit_log($pdo, 'import_questions', 'rejected: ' . $message);
         http_response_code(422);
         echo json_encode(['error' => $message]);
         exit;
@@ -197,7 +200,7 @@ declare(strict_types=1);
         $reject('Database error during import.');
     }
 
-    audit_log('import_questions', 'imported ' . count($questions) . " question(s) into \"$candidate\"");
+    audit_log($pdo, 'import_questions', 'imported ' . count($questions) . " question(s) into \"$candidate\"");
 
     echo json_encode(['imported' => count($questions), 'quizId' => $newQuizId]);
     exit();

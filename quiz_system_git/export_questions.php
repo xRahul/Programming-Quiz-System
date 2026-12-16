@@ -11,8 +11,11 @@ declare(strict_types=1);
 // csrf_verify() -- nothing state-changing happens here (established rule for
 // session-read-only exports).
 
+    require_once __DIR__ . '/lib/Db.php';
+    $pdo = Db::connect();
+
     require_once __DIR__ . '/lib/auth.php';
-    require_admin();
+    require_admin($pdo);
 
     require_once __DIR__ . '/lib/render.php';
 

@@ -1,6 +1,7 @@
 <?php
 	
-    require_once('scripts/connect_db.php');
+    require_once __DIR__ . '/lib/Db.php';
+    $pdo = Db::connect();
     require_once __DIR__ . '/lib/session.php';
 
 	secure_session_start();

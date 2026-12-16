@@ -10,15 +10,17 @@ declare(strict_types=1);
 // T5.5 admin-assisted password reset: a logged-in admin rotates another
 // admin's password (e.g. lost-credential recovery).
 
+    require_once __DIR__ . '/lib/Db.php';
+    $pdo = Db::connect();
+
     require_once __DIR__ . '/lib/auth.php';
-    require_admin();
+    require_admin($pdo);
 
     require_once __DIR__ . '/lib/csrf.php';
     csrf_verify();
 
     require_once __DIR__ . '/lib/audit.php';
 
- // $pdo is available via lib/auth.php -> scripts/db.php when not already up
 
     $back = static function (string $msg): never {
         header('location: admin.php?msg=' . urlencode($msg));
@@ -48,6 +50,6 @@ declare(strict_types=1);
     $stmtUpdate = $pdo->prepare("UPDATE admins SET password = :password WHERE username = :username");
     $stmtUpdate->execute(['password' => $hashedPassword, 'username' => $username]);
 
-    audit_log('password_reset', $username);
+    audit_log($pdo, 'password_reset', $username);
 
     $back('Password reset successfully for ' . $username . '.');

@@ -2,8 +2,11 @@
 
 //inserting the questions into the database
  //checking if the required data has been filled
+	require_once __DIR__ . '/lib/Db.php';
+	$pdo = Db::connect();
+
 	require_once __DIR__ . '/lib/auth.php';
-	require_admin();
+	require_admin($pdo);
 
 	require_once __DIR__ . '/lib/csrf.php';
 	csrf_verify();
@@ -18,9 +21,6 @@
 			echo "Sorry, there was an error parsing the form. Please press back in your browser and try again";
 			exit();
 		}
-
-	 //connecting to the database
-		require_once("scripts/connect_db.php");
 
 	 //initializing the variables
 		$question = $_POST['desc'];

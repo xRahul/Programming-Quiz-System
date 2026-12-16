@@ -13,7 +13,8 @@
     {
         if($_POST["total_ques"] != "" && $_POST["rollno"] != "" && $_POST["quizID"] != "")
         {
-            require_once("scripts/connect_db.php");
+            require_once __DIR__ . '/lib/Db.php';
+            $pdo = Db::connect();
 
          //initializing the variables
             $marks = 0;

@@ -1,12 +1,13 @@
 <?php
 
+	require_once __DIR__ . '/lib/Db.php';
+	$pdo = Db::connect();
+
 	require_once __DIR__ . '/lib/auth.php';
-	require_admin();
+	require_admin($pdo);
 
 	require_once __DIR__ . '/lib/csrf.php';
 	csrf_verify();
-
-	require_once('scripts/connect_db.php');
 
         if(isset($_POST['quizName']) && $_POST['quizName'] != "" &&
            isset($_POST['quizTime']) && $_POST['quizTime'] != "" &&
