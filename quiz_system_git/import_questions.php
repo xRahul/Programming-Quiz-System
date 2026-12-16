@@ -76,7 +76,10 @@ declare(strict_types=1);
 
     $timeAllotted = filter_var($quizMeta['time_allotted'] ?? null, FILTER_VALIDATE_INT);
     $displayQuestions = filter_var($quizMeta['display_questions'] ?? null, FILTER_VALIDATE_INT);
-    if ($timeAllotted === false || $displayQuestions === false || $timeAllotted < 1 || $displayQuestions < 1) {
+    if ($timeAllotted === false || $displayQuestions === false) {
+        $reject('time_allotted and display_questions must be integers.');
+    }
+    if ($timeAllotted < 1 || $displayQuestions < 1) {
         $reject('time_allotted and display_questions must be positive integers.');
     }
 
