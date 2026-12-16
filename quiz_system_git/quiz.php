@@ -210,7 +210,7 @@
 		$m_output .= '  <tr>
 							<td colspan="2" align="center">
 								<span id="m_btnSpan">
-									<a href="javascript:{}" onclick="quiz_submit()" class="myButton">Submit</a>
+									<a href="#" data-quiz-submit class="myButton">Submit</a>
 								</span>
 							</td>
 						</tr>';
@@ -330,7 +330,7 @@
 
 
         <div id="fade_overlay">
-            <a href="javascript:close_overlay();" style="cursor: default;">
+            <a href="#" data-overlay-close style="cursor: default;">
                 <div id="fade" class="black_overlay">
                 </div>
             </a>

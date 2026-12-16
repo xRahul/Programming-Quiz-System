@@ -72,6 +72,15 @@
 			    e.preventDefault();
 			}, false);
 
+			document.addEventListener("click", function(e){
+			    var submitButton = e.target && e.target.closest ? e.target.closest("[data-quiz-submit]") : null;
+			    if (!submitButton) {
+			        return;
+			    }
+			    e.preventDefault();
+			    quiz_submit();
+			}, false);
+
 //Quiz runtime values emitted by quiz.php as JSON (CSP-safe)
 var QUIZ_BOOT = {};
 try {

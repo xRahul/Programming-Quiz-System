@@ -153,7 +153,7 @@ function render_questions_table(array $rows, array $answers_by_qid, string $mode
 							<input type="hidden" name="total_ques" value="' . ($displayId - 1) . '">
 
 							<span id="m_btnSpan">
-								<a href="javascript:{}" onclick="' . $submitFn . '()" class="myButton">Submit</a>
+								<a href="#" data-admin-action="' . $submitFn . '" class="myButton">Submit</a>
 							</span>
 						</td>
 					</tr>';

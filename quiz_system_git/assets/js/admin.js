@@ -314,10 +314,10 @@ function submit_admin(){
 			var y=document.forms["reg_name"]["password"].value;
             if (x==null || x=="" || y==null || y==""){
                 document.getElementById("required").innerHTML = "Enter Both Values";
-                exit();
+                return false;
             }
 			close_overlay();
-            document.getElementById('reg_name').submit();
+            document.forms["reg_name"].submit();
             return false;
 		}
 
@@ -471,3 +471,53 @@ CodeMirror.modeURL = "assets/vendor/codemirror-5.65.16/mode/%N/%N.js";
     });
 })();
 
+
+// CSP-safe interaction wiring for admin markup (no inline event attributes)
+document.addEventListener('click', function (e) {
+    var target = e.target && e.target.closest ? e.target.closest('[data-admin-action]') : null;
+    if (!target) {
+        return;
+    }
+    e.preventDefault();
+    var action = target.getAttribute('data-admin-action') || '';
+    var arg1 = target.getAttribute('data-arg1') || '';
+    var arg2 = target.getAttribute('data-arg2') || '';
+    var arg3 = target.getAttribute('data-arg3') || '';
+    switch (action) {
+        case 'showDiv': showDiv(arg1, arg2, arg3); break;
+        case 'view_questions': view_questions(arg1); break;
+        case 'edit_question': edit_question(arg1); break;
+        case 'delete_some_questions': delete_some_questions(arg1); break;
+        case 'resetQuiz': resetQuiz(); break;
+        case 'open_overlay': open_overlay(arg1, arg2); break;
+        case 'close_overlay': close_overlay(); break;
+        case 'change_pass': change_pass(); break;
+        case 'delete_account': delete_account(); break;
+        case 'reset_tables': reset_tables(); break;
+        case 'default_quiz': default_quiz(arg1); break;
+        case 'update_quiz': update_quiz(arg1); break;
+        case 'delete_quiz': delete_quiz(arg1); break;
+        case 'top_users': top_users(arg1); break;
+        case 'all_users': all_users(arg1); break;
+        case 'clear_result': clear_result(arg1); break;
+        case 'toggle_audit_panel': toggle_audit_panel(); break;
+        case 'quiz_submit': quiz_submit(); break;
+        case 'editQ_submit': editQ_submit(); break;
+        default: break;
+    }
+});
+
+(function bindAdminControls() {
+    var regButton = document.getElementById('reg_button');
+    if (regButton) {
+        regButton.addEventListener('click', function (e) {
+            e.preventDefault();
+            submit_admin();
+        });
+    }
+    document.addEventListener('change', function (e) {
+        if (e.target && e.target.classList && e.target.classList.contains('lang_selector')) {
+            lang_chosen(e.target);
+        }
+    });
+})();

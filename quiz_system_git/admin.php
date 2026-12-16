@@ -136,10 +136,8 @@
 			$m_quiz_name = $quizID_row['quiz_name'];
 			$m_disp_ques = $quizID_row['display_questions'];
 			$m_time_alot = $quizID_row['time_allotted'];
-		 //quiz names travel into single/double-quoted JS onclick args inside
-		 //a double-quoted HTML attribute: JSON hex-encodes quotes/tags for the
-		 //JS layer, then ENT_QUOTES encodes the result for the attribute layer
-			$m_quiz_name_js = htmlspecialchars(json_encode($m_quiz_name, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP), ENT_QUOTES);
+		 //quiz names travel into double-quoted data-arg1 attributes;
+		 //ENT_QUOTES keeps the attribute boundary safe in HTML
 			$m_quiz_name_html = htmlspecialchars($m_quiz_name, ENT_QUOTES);
 		 //getting options for the selecting quiz part of create/edit question
 			$quizSelect .= ' <option value="'.$m_quizID.'">'.$m_quiz_name_html.'</option>';
@@ -148,13 +146,13 @@
 								<ul>
 									<li>Quiz Settings
 										<ul>
-											<a href="javascript:default_quiz('.$m_quiz_name_js.')">
+											<a href="#" data-admin-action="default_quiz" data-arg1="'.$m_quiz_name_html.'">
 												<li>Set Default</li>
 											</a>
-											<a href="javascript:update_quiz('.$m_quiz_name_js.')">
+											<a href="#" data-admin-action="update_quiz" data-arg1="'.$m_quiz_name_html.'">
 												<li>Update Metadata</li>
 											</a>
-											<a href="javascript:delete_quiz('.$m_quiz_name_js.')">
+											<a href="#" data-admin-action="delete_quiz" data-arg1="'.$m_quiz_name_html.'">
 												<li>Delete this Quiz</li>
 											</a>
 										</ul>
@@ -162,13 +160,13 @@
 
 									<li>Manage Questions
 										<ul>
-											<a href="javascript:view_questions('.$m_quiz_name_js.')">
+											<a href="#" data-admin-action="view_questions" data-arg1="'.$m_quiz_name_html.'">
 												<li>View all Questions</li>
 											</a>
-											<a href="javascript:edit_question('.$m_quiz_name_js.')">
+											<a href="#" data-admin-action="edit_question" data-arg1="'.$m_quiz_name_html.'">
 												<li>Edit a Question</li>
 											</a>
-											<a href="javascript:delete_some_questions('.$m_quiz_name_js.')">
+											<a href="#" data-admin-action="delete_some_questions" data-arg1="'.$m_quiz_name_html.'">
 												<li>Delete Some Questions</li>
 											</a>
 										</ul>
@@ -178,13 +176,13 @@
 
 									<li>Results
 										<ul>
-											<a href="javascript:top_users('.$m_quiz_name_js.')">
+											<a href="#" data-admin-action="top_users" data-arg1="'.$m_quiz_name_html.'">
 												<li>Result(Top 20)</li>
 											</a>
-											<a href="javascript:all_users('.$m_quiz_name_js.')">
+											<a href="#" data-admin-action="all_users" data-arg1="'.$m_quiz_name_html.'">
 												<li>Result(All)</li>
 											</a>
-											<a href="javascript:clear_result(\''.$m_quizID.'\')">
+											<a href="#" data-admin-action="clear_result" data-arg1="'.(int) $m_quizID.'">
 												<li>Clear the Result</li>
 											</a>
 											<a href="export_results.php?quiz='.(int) $m_quizID.'&amp;scope=top">

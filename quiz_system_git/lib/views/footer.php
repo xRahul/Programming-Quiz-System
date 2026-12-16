@@ -12,7 +12,7 @@
 				</td>
 <?php if ($footer_video_link): ?>				<td align="center" id="video_link">
 					Getting Bored? Watch a
-					<a href="javascript:open_overlay();" style="color: #c4dcf5">
+					<a href="#" data-overlay-open style="color: #c4dcf5">
 						Video</a>
 					to pass time!
 				</td>

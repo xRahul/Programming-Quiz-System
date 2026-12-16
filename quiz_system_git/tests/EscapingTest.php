@@ -156,13 +156,17 @@ final class EscapingTest extends TestCase
         self::assertStringNotContainsString('<script>', $body);
     }
 
-    public function testAdminPageMenuHexEncodesNamesInJsArgsAndNeverEmitsRawProbe(): void
+    public function testAdminPageMenuEscapesHostileQuizNameInDataAttributes(): void
     {
         [, , $body] = self::request('GET', 'admin.php', [], self::$authJar);
 
         self::assertStringNotContainsString('<script>alert', $body, 'raw probe must never reach the page');
-        self::assertStringContainsString('\u003Cscript\u003Ealert(1)', $body, 'menu JS args must carry the hex-encoded probe');
-        self::assertStringContainsString('(&quot;\u003Cscript\u003Ealert(1)', $body, 'JS arg must be attribute-encoded inside href');
+        self::assertStringContainsString(
+            'data-arg1="&lt;script&gt;alert(1)&lt;/script&gt;&quot;quotes&quot;',
+            $body,
+            'quiz name must be attribute-encoded in data-arg1'
+        );
+        self::assertStringNotContainsString('javascript:', $body, 'markup must not use javascript: URLs');
     }
 
     public function testPublicMessageEchoesEscapeUserMsg(): void

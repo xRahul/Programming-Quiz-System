@@ -222,44 +222,44 @@
 					<ul>
 						<li>Create a Question
 							<ul>
-							<a href="javascript:showDiv('tf', 'mc', 'quesans');">
+							<a href="#" data-admin-action="showDiv" data-arg1="tf" data-arg2="mc" data-arg3="quesans">
 								<li>True/False</li>
 							</a>
-							<a href="javascript:showDiv('mc', 'tf', 'quesans');">
+							<a href="#" data-admin-action="showDiv" data-arg1="mc" data-arg2="tf" data-arg3="quesans">
 								<li>Multiple Choice</li>
 							</a>
 						</ul>
 						</li>
-					<a href="javascript:view_questions('allthequestions');">
+					<a href="#" data-admin-action="view_questions" data-arg1="allthequestions">
 							<li>View All Questions</li>
 						</a>
-						<a href="javascript:edit_question('allthequestions');">
+						<a href="#" data-admin-action="edit_question" data-arg1="allthequestions">
 							<li>Edit a Question</li>
 						</a>
-						<a href="javascript:delete_some_questions('allthequestions');">
+						<a href="#" data-admin-action="delete_some_questions" data-arg1="allthequestions">
 							<li>Delete Some Questions</li>
 						</a>
-					<a href="javascript:resetQuiz();">
+					<a href="#" data-admin-action="resetQuiz">
 							<li>Delete all Questions</li>
 						</a>
 					</ul>
 			    </li>
 				<li>Quiz Management
 					<ul>
-						<a href="javascript:open_overlay('regNewQuiz','regNewAdmin');">
+						<a href="#" data-admin-action="open_overlay" data-arg1="regNewQuiz" data-arg2="regNewAdmin">
 							<li><span class="plus">+&nbsp;</span> Add New Quiz</li>
 						</a>
 						<li>LEVEL1(EASY) (Q=20, T=30)
 								<ul>
 									<li>Quiz Settings
 										<ul>
-											<a href="javascript:default_quiz(&quot;LEVEL1(EASY)&quot;)">
+											<a href="#" data-admin-action="default_quiz" data-arg1="LEVEL1(EASY)">
 												<li>Set Default</li>
 											</a>
-											<a href="javascript:update_quiz(&quot;LEVEL1(EASY)&quot;)">
+											<a href="#" data-admin-action="update_quiz" data-arg1="LEVEL1(EASY)">
 												<li>Update Metadata</li>
 											</a>
-											<a href="javascript:delete_quiz(&quot;LEVEL1(EASY)&quot;)">
+											<a href="#" data-admin-action="delete_quiz" data-arg1="LEVEL1(EASY)">
 												<li>Delete this Quiz</li>
 											</a>
 										</ul>
@@ -267,13 +267,13 @@
 
 									<li>Manage Questions
 										<ul>
-											<a href="javascript:view_questions(&quot;LEVEL1(EASY)&quot;)">
+											<a href="#" data-admin-action="view_questions" data-arg1="LEVEL1(EASY)">
 												<li>View all Questions</li>
 											</a>
-											<a href="javascript:edit_question(&quot;LEVEL1(EASY)&quot;)">
+											<a href="#" data-admin-action="edit_question" data-arg1="LEVEL1(EASY)">
 												<li>Edit a Question</li>
 											</a>
-											<a href="javascript:delete_some_questions(&quot;LEVEL1(EASY)&quot;)">
+											<a href="#" data-admin-action="delete_some_questions" data-arg1="LEVEL1(EASY)">
 												<li>Delete Some Questions</li>
 											</a>
 										</ul>
@@ -283,13 +283,13 @@
 
 									<li>Results
 										<ul>
-											<a href="javascript:top_users(&quot;LEVEL1(EASY)&quot;)">
+											<a href="#" data-admin-action="top_users" data-arg1="LEVEL1(EASY)">
 												<li>Result(Top 20)</li>
 											</a>
-											<a href="javascript:all_users(&quot;LEVEL1(EASY)&quot;)">
+											<a href="#" data-admin-action="all_users" data-arg1="LEVEL1(EASY)">
 												<li>Result(All)</li>
 											</a>
-											<a href="javascript:clear_result('1')">
+											<a href="#" data-admin-action="clear_result" data-arg1="1">
 												<li>Clear the Result</li>
 											</a>
 											<a href="export_results.php?quiz=1&amp;scope=top">
@@ -305,13 +305,13 @@
 								<ul>
 									<li>Quiz Settings
 										<ul>
-											<a href="javascript:default_quiz(&quot;LEVEL2(HARD)&quot;)">
+											<a href="#" data-admin-action="default_quiz" data-arg1="LEVEL2(HARD)">
 												<li>Set Default</li>
 											</a>
-											<a href="javascript:update_quiz(&quot;LEVEL2(HARD)&quot;)">
+											<a href="#" data-admin-action="update_quiz" data-arg1="LEVEL2(HARD)">
 												<li>Update Metadata</li>
 											</a>
-											<a href="javascript:delete_quiz(&quot;LEVEL2(HARD)&quot;)">
+											<a href="#" data-admin-action="delete_quiz" data-arg1="LEVEL2(HARD)">
 												<li>Delete this Quiz</li>
 											</a>
 										</ul>
@@ -319,13 +319,13 @@
 
 									<li>Manage Questions
 										<ul>
-											<a href="javascript:view_questions(&quot;LEVEL2(HARD)&quot;)">
+											<a href="#" data-admin-action="view_questions" data-arg1="LEVEL2(HARD)">
 												<li>View all Questions</li>
 											</a>
-											<a href="javascript:edit_question(&quot;LEVEL2(HARD)&quot;)">
+											<a href="#" data-admin-action="edit_question" data-arg1="LEVEL2(HARD)">
 												<li>Edit a Question</li>
 											</a>
-											<a href="javascript:delete_some_questions(&quot;LEVEL2(HARD)&quot;)">
+											<a href="#" data-admin-action="delete_some_questions" data-arg1="LEVEL2(HARD)">
 												<li>Delete Some Questions</li>
 											</a>
 										</ul>
@@ -335,13 +335,13 @@
 
 									<li>Results
 										<ul>
-											<a href="javascript:top_users(&quot;LEVEL2(HARD)&quot;)">
+											<a href="#" data-admin-action="top_users" data-arg1="LEVEL2(HARD)">
 												<li>Result(Top 20)</li>
 											</a>
-											<a href="javascript:all_users(&quot;LEVEL2(HARD)&quot;)">
+											<a href="#" data-admin-action="all_users" data-arg1="LEVEL2(HARD)">
 												<li>Result(All)</li>
 											</a>
-											<a href="javascript:clear_result('2')">
+											<a href="#" data-admin-action="clear_result" data-arg1="2">
 												<li>Clear the Result</li>
 											</a>
 											<a href="export_results.php?quiz=2&amp;scope=top">
@@ -358,19 +358,19 @@
 
 				<li>Settings
 				<ul>
-					<a href="javascript:open_overlay('regNewAdmin','regNewQuiz');">
+					<a href="#" data-admin-action="open_overlay" data-arg1="regNewAdmin" data-arg2="regNewQuiz">
 						<li>Register an Admin</li>
 					</a>
-					<a href="javascript:change_pass();">
+					<a href="#" data-admin-action="change_pass">
 						<li>Change Password</li>
 					</a>
-					<a href="javascript:open_overlay('regResetPass', 'regNewAdmin');">
+					<a href="#" data-admin-action="open_overlay" data-arg1="regResetPass" data-arg2="regNewAdmin">
 						<li>Reset an Admin Password</li>
 					</a>
-					<a href="javascript:delete_account();">
+					<a href="#" data-admin-action="delete_account">
 						<li>Delete Your Account</li>
 					</a>
-					<a href="javascript:reset_tables();">
+					<a href="#" data-admin-action="reset_tables">
 						<li>Reset all Tables</li>
 					</a>
 					<a href="logout.php">
@@ -385,7 +385,7 @@
 		    <span id="resetBtnMsg"></span>
 
 		    <div id="audit_panel">
-				<a href="javascript:{}" onclick="toggle_audit_panel();" class="myButton">Recent Activity</a>
+				<a href="#" data-admin-action="toggle_audit_panel" class="myButton">Recent Activity</a>
 				<div id="audit_wrap" style="display:none;">
 					<div class="table-wrap">
 						<table align="center" id="audit_table" style="width:100%;max-width:780px;">
@@ -420,7 +420,7 @@
 
 			<label for="prog-lang-tf" style="font-family: Times;">Select Language of the code: </label>
 			<span class='css-select-moz'>
-				<select class="lang_selector" name="prog-lang" onchange="lang_chosen(this);" id="prog-lang-tf">
+				<select class="lang_selector" name="prog-lang" id="prog-lang-tf">
 					<option value=""> ------ </option>
 						<option value="applescript">AppleScript</option>
 						<option value="actionscript3">ActionScript3</option>
@@ -508,7 +508,7 @@
 
 			<label for="prog-lang-mc" style="font-family: Times;">Select Language of the code: </label>
 			<span class='css-select-moz'>
-				<select class="lang_selector" name="prog-lang" onchange="lang_chosen(this);" id="prog-lang-mc">
+				<select class="lang_selector" name="prog-lang" id="prog-lang-mc">
 					<option value=""> ------ </option>
 						<option value="applescript">AppleScript</option>
 						<option value="actionscript3">ActionScript3</option>
@@ -606,7 +606,7 @@
 			      <input type="password" name="password" id="password" required="required">
 			    </p>
 			    <p class="login-submit">
-			      <button  onClick="submit_admin()" id="reg_button" class="login-button">Register</button>
+			      <button type="button" id="reg_button" class="login-button">Register</button>
 			    </p>
 			    <p id="required"></p>
 			</form>
@@ -625,7 +625,7 @@
 			      <input type="text" name="numQues" id="numQues" required="required">
 			    </p>
 			    <p class="addQuiz-submit">
-			      <button  onClick="submit()" id="addQuiz_button" class="addQuiz-button">Add</button>
+			      <button type="submit" id="addQuiz_button" class="addQuiz-button">Add</button>
 			    </p>
 			    <p id="required"></p>
 			</form>
@@ -649,7 +649,7 @@
 
 
         <div id="fade_overlay">
-            <a href="javascript:close_overlay();" style="cursor: default;">
+            <a href="#" data-admin-action="close_overlay" style="cursor: default;">
                 <div id="fade" class="black_overlay">
                 </div>
             </a>

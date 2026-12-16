@@ -29,7 +29,7 @@
 			      <input type="password" name="password" id="password" required="required">
 			    </p>
 			    <p class="login-submit">
-			      <button  onClick="submit_admin()" id="reg_button" class="login-button">Register</button>
+			      <button type="button" id="reg_button" class="login-button">Register</button>
 			    </p>
 			    <p id="required"></p>
 			</form>
@@ -49,7 +49,7 @@
 			      <input type="text" name="numQues" id="numQues" required="required">
 			    </p>
 			    <p class="addQuiz-submit">
-			      <button  onClick="submit()" id="addQuiz_button" class="addQuiz-button">Add</button>
+			      <button type="submit" id="addQuiz_button" class="addQuiz-button">Add</button>
 			    </p>
 			    <p id="required"></p>
 			</form>
@@ -74,7 +74,7 @@
 
 
         <div id="fade_overlay">
-            <a href="javascript:close_overlay();" style="cursor: default;">
+            <a href="#" data-admin-action="close_overlay" style="cursor: default;">
                 <div id="fade" class="black_overlay">
                 </div>
             </a>

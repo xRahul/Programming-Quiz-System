@@ -15,3 +15,12 @@
             document.addEventListener("contextmenu", function(e){
                 e.preventDefault();
             }, false);
+
+            document.addEventListener("click", function(e){
+                var start = e.target && e.target.closest ? e.target.closest("[data-start-quiz]") : null;
+                if (!start) {
+                    return;
+                }
+                e.preventDefault();
+                submit();
+            }, false);

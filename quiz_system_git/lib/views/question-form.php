@@ -100,7 +100,7 @@ if ($is_tf) {
 
 			<label for="<?php echo $qf_lang_id; ?>" style="font-family: Times;">Select Language of the code: </label>
 			<span class='css-select-moz'>
-				<select class="lang_selector" name="prog-lang" onchange="lang_chosen(this);" id="<?php echo $qf_lang_id; ?>">
+				<select class="lang_selector" name="prog-lang" id="<?php echo $qf_lang_id; ?>">
 					<option value=""> ------ </option>
 <?php foreach (question_form_languages() as $qf_lang_value => $qf_lang_label): ?>
 						<option value="<?php echo $qf_lang_value; ?>"><?php echo $qf_lang_label; ?></option>

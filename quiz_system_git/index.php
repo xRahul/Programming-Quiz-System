@@ -81,7 +81,7 @@
                     </tr>
                     <tr>
                         <td align="center">
-                            <a href="javascript:submit();" class="myButton">Click Here to Begin</a>
+                            <a href="#" data-start-quiz class="myButton">Click Here to Begin</a>
                         </td>
                     </tr>
                     <tr>
@@ -105,7 +105,7 @@
         </div>
 
         <div id="fade_overlay">
-            <a href="javascript:close_overlay();" style="cursor: default;">
+            <a href="#" data-overlay-close style="cursor: default;">
                 <div id="fade" class="black_overlay">
                 </div>
             </a>

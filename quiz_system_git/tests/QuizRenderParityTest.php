@@ -168,7 +168,7 @@ final class QuizRenderParityTest extends TestCase
         );
         self::assertSame(
             1,
-            substr_count($html, '<a href="javascript:{}" onclick="quiz_submit()" class="myButton">Submit</a>'),
+            substr_count($html, '<a href="#" data-quiz-submit class="myButton">Submit</a>'),
             'submit button expected exactly once'
         );
 

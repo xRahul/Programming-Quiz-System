@@ -50,14 +50,14 @@
             snapshot_result_runner, You scored 
             0/2        </div>
 
-        <div id="video" class="white_content" onclick="javascript:close_overlay();">
+        <div id="video" class="white_content" data-overlay-close>
             <h1 style="color: WHITE; margin-top: 185px;">Nice Try, But its time to go now!</h1>
             <br>
             <h2 style="color: WHITE;">You should have watched it before..</h2>
         </div>
 
         <div id="fade_overlay">
-            <a href="javascript:close_overlay();" style="cursor: default;">
+            <a href="#" data-overlay-close style="cursor: default;">
                 <div id="fade" class="black_overlay">
                 </div>
             </a>
@@ -75,7 +75,7 @@
 									</td>
 				<td align="center" id="video_link">
 					Getting Bored? Watch a
-					<a href="javascript:open_overlay();" style="color: #c4dcf5">
+					<a href="#" data-overlay-open style="color: #c4dcf5">
 						Video</a>
 					to pass time!
 				</td>
