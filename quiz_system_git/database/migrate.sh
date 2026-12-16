@@ -27,7 +27,7 @@ DIR="$ROOT/database/migrations"
 # Client auth mirrors lib/config.php: DB_HOST/DB_USER/DB_PASS when exported
 # (CI), default socket/OS-auth otherwise. Without --host the client targets a
 # local unix socket that does not exist in containerized environments.
-MYSQL_ARGS=()
+MYSQL_ARGS=(--skip-ssl)
 if [ -n "${DB_HOST:-}" ]; then MYSQL_ARGS+=(--host="$DB_HOST"); fi
 if [ -n "${DB_USER:-}" ]; then MYSQL_ARGS+=(--user="$DB_USER"); fi
 if [ -n "${DB_PASS:-}" ]; then MYSQL_ARGS+=(--password="$DB_PASS"); fi

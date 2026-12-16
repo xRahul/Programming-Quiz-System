@@ -127,7 +127,7 @@ final class TestEnv
     /** Credential flags for mysql CLI invocations (shell-escaped). */
     public static function cliFlags(): string
     {
-        return ' --host=' . escapeshellarg(self::adminHost())
+        return ' --skip-ssl --host=' . escapeshellarg(self::adminHost())
             . ' --user=' . escapeshellarg(self::adminUser())
             . ' --password=' . escapeshellarg(self::adminPass());
     }
