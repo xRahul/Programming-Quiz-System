@@ -5,8 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/LiveHttpTestCase.php';
 
 /**
- * Characterization of import_questions.php's accepted malformed bounds (F-11).
- * Step G2 rejects these shapes.
+ * Import bounds regression shield. Added as characterization in Step A, then
+ * flipped in Step G2 to reject negative bounds and empty question lists (F-11).
  */
 final class ImportValidationCharacterizationTest extends LiveHttpTestCase
 {
@@ -54,7 +54,7 @@ final class ImportValidationCharacterizationTest extends LiveHttpTestCase
         }
     }
 
-    public function testNegativeTimeAndDisplayAreAccepted(): void
+    public function testNegativeTimeAndDisplayAreRejected(): void
     {
         $name = self::PREFIX . 'neg';
         [$status, $body] = self::importJson([
@@ -71,19 +71,15 @@ final class ImportValidationCharacterizationTest extends LiveHttpTestCase
             ]],
         ]);
 
-        $this->assertSame(200, $status, $body);
-        $this->assertSame(1, json_decode($body, true)['imported'] ?? null);
+        $this->assertSame(422, $status, $body);
+        $this->assertArrayHasKey('error', (array) json_decode($body, true));
 
-        $stmt = self::$pdo->prepare('SELECT time_allotted, display_questions FROM quizes WHERE quiz_name = :n');
+        $stmt = self::$pdo->prepare('SELECT COUNT(*) FROM quizes WHERE quiz_name = :n');
         $stmt->execute(['n' => $name]);
-        $row = $stmt->fetch();
-        $this->assertSame(-5, (int) ($row['time_allotted'] ?? 0));
-        $this->assertSame(-2, (int) ($row['display_questions'] ?? 0));
-
-        self::$pdo->exec("DELETE FROM quizes WHERE quiz_name = '" . $name . "'");
+        $this->assertSame(0, (int) $stmt->fetchColumn(), 'rejected import must create no quiz');
     }
 
-    public function testEmptyQuestionListCreatesZeroQuestionQuiz(): void
+    public function testEmptyQuestionListIsRejected(): void
     {
         $name = self::PREFIX . 'empty';
         [$status, $body] = self::importJson([
@@ -91,15 +87,11 @@ final class ImportValidationCharacterizationTest extends LiveHttpTestCase
             'questions' => [],
         ]);
 
-        $this->assertSame(200, $status, $body);
-        $this->assertSame(0, json_decode($body, true)['imported'] ?? null);
+        $this->assertSame(422, $status, $body);
+        $this->assertArrayHasKey('error', (array) json_decode($body, true));
 
-        $stmt = self::$pdo->prepare('SELECT total_questions FROM quizes WHERE quiz_name = :n');
+        $stmt = self::$pdo->prepare('SELECT COUNT(*) FROM quizes WHERE quiz_name = :n');
         $stmt->execute(['n' => $name]);
-        $this->assertNotFalse($stmt->fetch(), 'a zero-question quiz must be created today');
-        $stmt->execute(['n' => $name]);
-        $this->assertSame(0, (int) $stmt->fetch()['total_questions']);
-
-        self::$pdo->exec("DELETE FROM quizes WHERE quiz_name = '" . $name . "'");
+        $this->assertSame(0, (int) $stmt->fetchColumn(), 'empty import must create no quiz');
     }
 }

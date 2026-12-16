@@ -52,7 +52,11 @@ declare(strict_types=1);
         $reject('File exceeds the 2MB limit.');
     }
 
-    $data = json_decode((string) file_get_contents((string) $upload['tmp_name']), true);
+    if (!isset($upload['tmp_name']) || !is_string($upload['tmp_name']) || !is_uploaded_file($upload['tmp_name'])) {
+        $reject('Uploaded file is not a valid upload.');
+    }
+
+    $data = json_decode((string) file_get_contents($upload['tmp_name']), true);
     if (!is_array($data)) {
         $reject('Malformed JSON.');
     }
@@ -72,8 +76,12 @@ declare(strict_types=1);
 
     $timeAllotted = filter_var($quizMeta['time_allotted'] ?? null, FILTER_VALIDATE_INT);
     $displayQuestions = filter_var($quizMeta['display_questions'] ?? null, FILTER_VALIDATE_INT);
-    if ($timeAllotted === false || $displayQuestions === false) {
-        $reject('time_allotted and display_questions must be integers.');
+    if ($timeAllotted === false || $displayQuestions === false || $timeAllotted < 1 || $displayQuestions < 1) {
+        $reject('time_allotted and display_questions must be positive integers.');
+    }
+
+    if (count($questionsIn) === 0) {
+        $reject('At least one question is required.');
     }
 
     $questions = array();
