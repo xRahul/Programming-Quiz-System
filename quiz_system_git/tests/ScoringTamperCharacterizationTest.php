@@ -5,8 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/LiveHttpTestCase.php';
 
 /**
- * Characterization of result.php's current client-trusted scoring (F-01).
- * Each assertion pins today's behavior; Step G1 flips the tamper cases.
+ * Scoring regression shield. Added as characterization in Step A, then the
+ * tamper cases were flipped to the server-trusted expectations in Step G1.
  */
 final class ScoringTamperCharacterizationTest extends LiveHttpTestCase
 {
@@ -111,40 +111,67 @@ final class ScoringTamperCharacterizationTest extends LiveHttpTestCase
         return $stmt->fetch() ?: [];
     }
 
-    public function testDuplicateCorrectAnswerIdFillsEverySlot(): void
+    public function testDuplicateCorrectAnswerIdCountsOnlyOnce(): void
     {
         self::newAttempt('char_dup', self::QUIZ_FULL);
 
-        // The same correct answer id posted for both displayed questions scores 2/2 today.
+        // G1: the same correct answer id posted for both slots counts once: 1/2 = 50%.
         [$status, , $body] = self::submit('char_dup', self::QUIZ_FULL, 2, [988120, 988120]);
 
         $this->assertSame(200, $status);
-        $this->assertStringContainsString('2/2', $body);
-        $this->assertSame(['marks' => 2, 'percentage' => '100'], self::storedResult('char_dup', self::QUIZ_FULL));
+        $this->assertStringContainsString('1/2', $body);
+        $this->assertSame(['marks' => 1, 'percentage' => '50'], self::storedResult('char_dup', self::QUIZ_FULL));
     }
 
-    public function testClientChosenDenominatorIsTrusted(): void
+    public function testClientChosenDenominatorIsRejected(): void
     {
         self::newAttempt('char_denom', self::QUIZ_FULL);
 
-        // Server quiz has 2 displayed questions; posting total_ques=1 scores 1/1 today.
-        [$status, , $body] = self::submit('char_denom', self::QUIZ_FULL, 1, [988120]);
+        // Server divisor is 2; posting total_ques=1 must redirect without scoring.
+        [$status, $redirect] = self::submit('char_denom', self::QUIZ_FULL, 1, [988120]);
 
-        $this->assertSame(200, $status);
-        $this->assertStringContainsString('1/1', $body);
-        $this->assertSame(['marks' => 1, 'percentage' => '100'], self::storedResult('char_denom', self::QUIZ_FULL));
+        $this->assertSame(302, $status);
+        $this->assertSame(
+            'index.php?user_msg=Hey%2C+Something+went+wrong%21+Tell+the+Admin%21%21',
+            $redirect
+        );
+        $this->assertSame(['marks' => 0, 'percentage' => '0'], self::storedResult('char_denom', self::QUIZ_FULL));
     }
 
-    public function testAnswerIdFromAnotherQuizIsCounted(): void
+    public function testAnswerIdFromAnotherQuizIsNotCounted(): void
     {
         self::newAttempt('char_foreign', self::QUIZ_SUBSET);
 
-        // 988120 belongs to QUIZ_FULL, not QUIZ_SUBSET, yet scores today.
+        // 988120 belongs to QUIZ_FULL, not QUIZ_SUBSET: G1 scores 0/1.
         [$status, , $body] = self::submit('char_foreign', self::QUIZ_SUBSET, 1, [988120]);
 
         $this->assertSame(200, $status);
-        $this->assertStringContainsString('1/1', $body);
-        $this->assertSame(['marks' => 1, 'percentage' => '100'], self::storedResult('char_foreign', self::QUIZ_SUBSET));
+        $this->assertStringContainsString('0/1', $body);
+        $this->assertSame(['marks' => 0, 'percentage' => '0'], self::storedResult('char_foreign', self::QUIZ_SUBSET));
+    }
+
+    public function testMissingAttemptRowRedirectsWithGenericError(): void
+    {
+        self::$pdo->exec("DELETE FROM quiz_takers WHERE username = 'char_no_attempt' AND quiz_id = " . self::QUIZ_FULL);
+
+        [$status, $redirect] = self::submit('char_no_attempt', self::QUIZ_FULL, 2, [988120, 988121]);
+
+        $this->assertSame(302, $status);
+        $this->assertSame(
+            'index.php?user_msg=Hey%2C+Something+went+wrong%21+Tell+the+Admin%21%21',
+            $redirect
+        );
+    }
+
+    public function testUnknownQuizRedirectsWithGenericError(): void
+    {
+        [$status, $redirect] = self::submit('char_unknown', 999999, 1, [988120]);
+
+        $this->assertSame(302, $status);
+        $this->assertSame(
+            'index.php?user_msg=Hey%2C+Something+went+wrong%21+Tell+the+Admin%21%21',
+            $redirect
+        );
     }
 
     public function testSubsetQuizNormalPathIsFullScore(): void

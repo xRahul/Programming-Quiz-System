@@ -26,6 +26,16 @@
             $quiz_ID = $_POST["quizID"];
 
             if($total_questions>0){
+                $plan = Scoring::quizPlan($pdo, $quiz_ID);
+                $valid_total = is_string($total_questions)
+                    && preg_match('/^\d+$/', $total_questions) === 1
+                    && (int) $total_questions === ($plan['divisor'] ?? -1);
+                if ($plan === null || !$valid_total) {
+                    $user_msg = 'Hey, Something went wrong! Tell the Admin!!';
+                    header('location: index.php?user_msg='.urlencode($user_msg));
+                    exit();
+                }
+
                 $php_ids = [];
                 for($i=1 ; $i <= $total_questions ; $i++){
                     @$fetch_ID = "rads".$i;
@@ -36,7 +46,7 @@
                     }
                 }
 
-                $score = Scoring::score($pdo, $total_questions, $php_ids);
+                $score = Scoring::score($pdo, $total_questions, $php_ids, $quiz_ID);
                 $marks = $score['marks'];
                 $percent = $score['percent'];
 
@@ -48,14 +58,20 @@
                 $stmtTimeDiff->execute(['username' => $roll_no, 'quizID' => $quiz_ID]);
                 $get_time = $stmtTimeDiff->fetch();
 
-	            $time_taken = $get_time['time_taken'];
-
                 // Check duration to see if it's 0 (first submission)
                 // We must use the SAME record we just checked time for, ideally.
                 // However, user logic assumes one active session per quiz.
 	            $stmtDuration = $pdo->prepare("SELECT duration FROM quiz_takers WHERE username = :username AND quiz_id = :quizID ORDER BY id DESC LIMIT 1");
                 $stmtDuration->execute(['username' => $roll_no, 'quizID' => $quiz_ID]);
                 $check_time = $stmtDuration->fetch();
+
+                if ($get_time === false || $check_time === false) {
+                    $user_msg = 'Hey, Something went wrong! Tell the Admin!!';
+                    header('location: index.php?user_msg='.urlencode($user_msg));
+                    exit();
+                }
+
+	            $time_taken = $get_time['time_taken'];
 	            $duration = $check_time['duration'];
 
 	            if($duration==0){

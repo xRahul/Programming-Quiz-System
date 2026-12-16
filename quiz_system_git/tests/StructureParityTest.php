@@ -375,8 +375,24 @@ final class StructureParityTest extends TestCase
                 [$status, , $body] = self::request('POST', 'quiz.php', ['rollno' => self::QUIZ_ROLL]);
                 break;
             case 'result':
+                // Seed the attempt row real quiz.php would create, and use the
+                // server divisor from Step G1 (min(display_questions, bank count)).
+                self::$pdo->prepare(
+                    "INSERT INTO quiz_takers (username, quiz_id, marks, percentage, date_time, duration)
+                     VALUES (:u, :q, 0, '0', NOW() - INTERVAL 5 SECOND, 0)
+                     ON DUPLICATE KEY UPDATE marks=0, percentage='0',
+                     date_time=NOW() - INTERVAL 5 SECOND, duration=0"
+                )->execute(['u' => self::RESULT_ROLL, 'q' => self::$defaultQuizId]);
+                $stmtDisplay = self::$pdo->prepare('SELECT display_questions FROM quizes WHERE id = :id');
+                $stmtDisplay->execute(['id' => self::$defaultQuizId]);
+                $display = (int) $stmtDisplay->fetchColumn();
+                $stmtCount = self::$pdo->prepare('SELECT COUNT(*) FROM questions WHERE quiz_id = :id');
+                $stmtCount->execute(['id' => self::$defaultQuizId]);
+                $bankCount = (int) $stmtCount->fetchColumn();
+                $divisor = $display > 0 ? min($display, $bankCount) : $bankCount;
+
                 [$status, , $body] = self::request('POST', 'result.php', [
-                    'total_ques' => '2',
+                    'total_ques' => (string) $divisor,
                     'rollno' => self::RESULT_ROLL,
                     'quizID' => (string) self::$defaultQuizId,
                 ]);

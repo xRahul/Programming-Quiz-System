@@ -490,8 +490,9 @@ final class CorrectnessFixesTest extends TestCase
         };
 
         try {
+            // Seed quiz 2 displays min(10, 9 questions) = 9 slots (Step G1 server divisor).
             $post = [
-                'total_ques' => '3',
+                'total_ques' => '9',
                 'rollno' => $rollno,
                 'quizID' => '2',
                 'rads1' => $answerIds[0],
